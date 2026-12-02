@@ -14,8 +14,8 @@
 <rect x="244" y="77" width="47" height="9" rx="2" fill="#1a7f37" opacity="1"/>
 <text x="267" y="74" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">99k</text>
 <text x="267" y="100" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">May</text>
-<rect x="297" y="63" width="47" height="23" rx="2" fill="#238636" opacity="1"/>
-<text x="320" y="60" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle">248k</text>
+<rect x="297" y="62" width="47" height="24" rx="2" fill="#238636" opacity="1"/>
+<text x="320" y="59" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle">248k</text>
 <text x="320" y="100" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Jun</text>
 <rect x="350" y="51" width="47" height="35" rx="2" fill="#238636" opacity="1"/>
 <text x="373" y="48" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle">364k</text>
@@ -30,10 +30,10 @@
 <text x="532" y="16" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle">697k</text>
 <text x="532" y="100" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Oct</text>
 <rect x="562" y="16" width="47" height="70" rx="2" fill="#3fb950" opacity="1"/>
-<text x="585" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle">724k</text>
+<text x="585" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle">722k</text>
 <text x="585" y="100" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Nov</text>
-<rect x="615" y="84" width="47" height="2" rx="2" fill="#1a7f37" opacity="1"/>
-<text x="638" y="81" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">9k</text>
+<rect x="615" y="83" width="47" height="3" rx="2" fill="#1a7f37" opacity="1"/>
+<text x="638" y="80" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">31k</text>
 <text x="638" y="100" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Dec</text>
 <line x1="32" y1="114" x2="664" y2="114" stroke="#21262d" stroke-width="1" opacity="0.6"/>
 <rect x="32" y="126" width="83" height="48" rx="2" fill="#3fb950"/>
@@ -49,12 +49,12 @@
 <text x="346" y="164" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">11,456</text>
 <text x="346" y="188" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Sat</text>
 <rect x="396" y="172" width="83" height="2" rx="2" fill="#1a7f37"/>
-<text x="437" y="169" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">3,201</text>
+<text x="437" y="169" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">773</text>
 <text x="437" y="188" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Sun</text>
-<rect x="487" y="169" width="83" height="5" rx="2" fill="#1a7f37"/>
-<text x="528" y="166" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">7,907</text>
+<rect x="487" y="170" width="83" height="4" rx="2" fill="#1a7f37"/>
+<text x="528" y="167" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">7,498</text>
 <text x="528" y="188" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Mon</text>
-<rect x="578" y="168" width="83" height="6" rx="2" fill="#1a7f37"/>
-<text x="619" y="165" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">9,882</text>
+<rect x="578" y="154" width="83" height="20" rx="2" fill="#238636"/>
+<text x="619" y="151" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle">31,060</text>
 <text x="619" y="188" font-family="monospace" font-size="9" fill="#484f58" text-anchor="middle" opacity="0.5">Tue</text>
 </svg>
