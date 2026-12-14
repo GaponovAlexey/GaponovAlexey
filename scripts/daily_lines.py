@@ -20,8 +20,10 @@ Counting rules (constants below):
 
 Modes (env):
   default          re-scan the last DAYS days; a stored day is never lowered
-  FULL_REBUILD=1   re-scan the whole current year and REPLACE those days
-  REPORT_ONLY=1    scan the whole year, print a breakdown, write nothing
+  FULL_REBUILD=1   re-scan the whole history and REPLACE the cache
+  REPORT_ONLY=1    scan the current year, print a breakdown, write nothing
+  * commits that add more than MAX_COMMIT_LINES counted lines are bulk
+    operations (copied/moved code) and are not counted;
 
 The Actions log of this public repo is public, so the script prints no
 commit messages, file paths, e-mails or names of private repos.
@@ -51,9 +53,10 @@ REPORT = os.environ.get("REPORT_ONLY", "").lower() in ("1", "true", "yes")
 TZ = ZoneInfo("America/Vancouver")
 
 # ── what counts ──
-COUNT_AUTHORS = {"you"}                          # add "claude" to count Claude's commits
-COUNT_KINDS = {"code", "docs", "data", "other"}  # file kinds that count
-COUNT_DELETIONS = True                           # False = only added lines
+COUNT_AUTHORS = {"you", "claude"}                # you + commits written by Claude
+COUNT_KINDS = {"code"}                           # file kinds that count
+COUNT_DELETIONS = False                          # False = only added lines
+MAX_COMMIT_LINES = 5000                          # bigger commits = bulk copy/move, not counted
 SKIP_ROOT_COMMITS = True                         # first commit of a repo = import
 CONTENT_DEDUP_MIN = 20                           # same-diff copies of >= N lines count once
 
@@ -327,6 +330,10 @@ class Scan:
 
             if ak in COUNT_AUTHORS:
                 v = self.value(kinded)
+                if v > MAX_COMMIT_LINES:
+                    R["bulk_skipped_commits"] += 1
+                    R["bulk_skipped_lines"] += v
+                    continue
                 if v:
                     self.days[day] += v
                     n_lines += v
@@ -491,8 +498,8 @@ def generate_svg(stats):
         mlbl = datetime(cur_year, mn, 1).strftime("%b")
         out.append(
             f'<text x="{x + COL_W//2}" y="{SEC1_T + BAR_M + LABEL_H}" '
-            f'font-family="monospace" font-size="9" fill="#484f58" '
-            f'text-anchor="middle" opacity="0.5">{mlbl}</text>'
+            f'font-family="monospace" font-size="9" fill="#6e7681" '
+            f'text-anchor="middle">{mlbl}</text>'
         )
 
     # separator
@@ -521,8 +528,8 @@ def generate_svg(stats):
             )
         out.append(
             f'<text x="{x + DAY_W//2}" y="{SEC2_T + BAR_D + LABEL_H}" '
-            f'font-family="monospace" font-size="9" fill="#484f58" '
-            f'text-anchor="middle" opacity="0.5">{lbl}</text>'
+            f'font-family="monospace" font-size="9" fill="#6e7681" '
+            f'text-anchor="middle">{lbl}</text>'
         )
 
     out.append("</svg>")
@@ -558,7 +565,12 @@ def main():
     print(f"Rules: authors={sorted(COUNT_AUTHORS)} kinds={sorted(COUNT_KINDS)} "
           f"deletions={COUNT_DELETIONS} skip_root={SKIP_ROOT_COMMITS}")
 
-    start = f"{today.year}-01-01" if full else (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
+    if FULL:
+        start = "2000-01-01"
+    elif REPORT:
+        start = f"{today.year}-01-01"
+    else:
+        start = (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
 
     repos = get_repos()
     if not repos:
@@ -581,8 +593,12 @@ def main():
             stats = json.load(f)
     print(f"Cache loaded: {len(stats)} days")
 
+    bulk_n = sum(R["bulk_skipped_commits"] for R in scan.rep.values())
+    bulk_l = sum(R["bulk_skipped_lines"] for R in scan.rep.values())
+    print(f"Bulk commits not counted (> {MAX_COMMIT_LINES} lines): {bulk_n} ({bulk_l:,} lines)")
+
     if FULL:
-        # replace the whole range exactly; earlier years stay as they were
+        # replace the whole range exactly
         for key in [key for key in stats if key >= start]:
             del stats[key]
         for key, v in fresh.items():
@@ -605,6 +621,10 @@ def main():
         if key.startswith(str(today.year)):
             months[key[:7]] += v
     print("Months:", ", ".join(f"{m}={v:,}" for m, v in sorted(months.items())))
+    years = defaultdict(int)
+    for key, v in stats.items():
+        years[key[:4]] += v
+    print("Years:", ", ".join(f"{y}={v:,}" for y, v in sorted(years.items())))
 
     with open("img/daily_lines.svg", "w") as f:
         f.write(generate_svg(stats))
