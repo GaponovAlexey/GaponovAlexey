@@ -1,187 +1,257 @@
 #!/usr/bin/env python3
 """
-DAILY UPDATE — runs in GitHub Actions every night.
-Loads cache from img/daily_lines_cache.json, scans last 7 days, rebuilds SVG.
-Uses America/Vancouver timezone for accurate date tracking.
+Daily lines chart for the profile README.
+
+How the numbers are counted (exact, no GitHub REST rate limits):
+  * every non-fork repo owned by USER is cloned (bare, all branches) and read
+    with git log --branches --no-merges --numstat;
+  * a commit is counted once, even if it is on many branches; rebased /
+    cherry-picked copies (same author, author time and subject) count once;
+  * merge commits are NOT counted (their diff is just other commits again);
+  * lines = additions + deletions, lockfiles are ignored (see LOCKFILES);
+  * the day is the AUTHOR date in America/Vancouver time;
+  * only commits written by USER are counted.
+
+Modes:
+  default            re-scan the last DAYS days; a stored day is never lowered
+  FULL_REBUILD=1     re-scan the whole current year and REPLACE the stored days
+                     with the exact result (older years are kept untouched)
+
+Any clone/log failure aborts the run (non-zero exit) instead of silently
+writing smaller numbers.
 """
 
 import os
 import re
+import sys
 import json
+import time
+import base64
+import shutil
+import tempfile
+import subprocess
 import urllib.request
 import urllib.error
-import urllib.parse
-import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 TOKEN = os.environ.get("GH_TOKEN", "")
-USER  = "GaponovAlexey"
-DAYS  = 7
-MAX_REPOS = 30
-
+USER = "GaponovAlexey"
+DAYS = 14                      # re-scan window in normal mode
+FULL = os.environ.get("FULL_REBUILD", "").lower() in ("1", "true", "yes")
 TZ = ZoneInfo("America/Vancouver")
 
 AUTHOR_NAMES = {"gaponovalexey", "alexey", "alexey gaponov", "gaponov alexey"}
-
-HEADERS = {"Accept": "application/vnd.github.v3+json"}
-if TOKEN:
-    HEADERS["Authorization"] = f"token {TOKEN}"
-else:
-    print("Warning: No GH_TOKEN")
+AUTHOR_EMAIL_PARTS = ("gaponovalexey",)      # matches the GitHub noreply address
 
 SKIP_MESSAGES = [
     "update daily lines stats", "update stats", "update readme",
     "auto update", "ci: update", "github actions",
 ]
 
-CACHE_PATH = "img/daily_lines_cache.json"
+# Regenerated files are not "lines written". Set to False to count them.
+IGNORE_LOCKFILES = True
+LOCKFILES = (
+    "cargo.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb",
+    "bun.lock", "pubspec.lock", "podfile.lock", "composer.lock", "poetry.lock",
+    "gemfile.lock", "flake.lock", "go.sum", "package.resolved", "packages.lock.json",
+)
 
+CACHE_PATH = "img/daily_lines_cache.json"
+CLONE_TIMEOUT = 1800
+LOG_TIMEOUT = 1800
+
+
+# ───────────────────────── GitHub API (repo list only) ─────────────────────────
 
 def api(url):
-    req = urllib.request.Request(url, headers=HEADERS)
+    headers = {"Accept": "application/vnd.github+json"}
+    if TOKEN:
+        headers["Authorization"] = f"token {TOKEN}"
+    req = urllib.request.Request(url, headers=headers)
+    last = None
     for attempt in range(5):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                reset = e.headers.get("X-RateLimit-Reset")
-                remaining = e.headers.get("X-RateLimit-Remaining")
-                if remaining == "0" and reset:
-                    wait = max(5, min(int(reset) - int(time.time()) + 3, 3700))
-                else:
-                    wait = 30 * (attempt + 1)
-                print(f" rate limit, waiting {wait}s... ({attempt+1}/5)", flush=True)
-                time.sleep(wait)
+            last = f"HTTP {e.code}"
+            if e.code in (403, 429, 500, 502, 503):
+                time.sleep(20 * (attempt + 1))
                 continue
-            if e.code in (404, 409, 422):
-                return None
-            print(f" HTTP {e.code}: {url}")
-            return None
-        except Exception as ex:
-            print(f" err: {ex}")
-            time.sleep(2)
-            continue
-    return None
+            break
+        except Exception as ex:                      # network hiccup
+            last = str(ex)
+            time.sleep(5)
+    raise RuntimeError(f"GitHub API failed for {url}: {last}")
+
 
 def get_repos():
-    repos = []
+    """All non-fork repos owned by USER (paginated)."""
+    repos, page = [], 1
+    while True:
+        if TOKEN:
+            url = ("https://api.github.com/user/repos?affiliation=owner"
+                   f"&sort=pushed&direction=desc&per_page=100&page={page}")
+        else:
+            url = (f"https://api.github.com/users/{USER}/repos?type=owner"
+                   f"&sort=pushed&direction=desc&per_page=100&page={page}")
+        data = api(url)
+        if not isinstance(data, list) or not data:
+            break
+        repos += [r for r in data
+                  if not r.get("fork") and r["owner"]["login"].lower() == USER.lower()]
+        if len(data) < 100:
+            break
+        page += 1
+    return repos
+
+
+# ───────────────────────────── git scanning ─────────────────────────────
+
+def run_git(args, cwd=None, timeout=600):
+    p = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout,
+                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    if p.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args[:3])} failed: {p.stderr.strip()[:300]}")
+    return p.stdout
+
+
+def clone(full_name, dest):
+    url = f"https://github.com/{full_name}.git"
+    args = []
     if TOKEN:
-        d = api("https://api.github.com/user/repos?affiliation=owner&sort=pushed&direction=desc&per_page=100")
-        if d:
-            repos = [r for r in d if not r.get("fork")]
-    if not repos:
-        d = api(f"https://api.github.com/users/{USER}/repos?type=owner&sort=pushed&direction=desc&per_page=100")
-        if d:
-            repos = [r for r in d if not r.get("fork")]
-    repos.sort(key=lambda x: x.get("pushed_at", ""), reverse=True)
-    return repos[:MAX_REPOS]
+        basic = base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+        args += ["-c", f"http.extraheader=AUTHORIZATION: basic {basic}"]
+    args += ["clone", "--bare", "--no-tags", "--quiet", url, dest]
+    run_git(args, timeout=CLONE_TIMEOUT)
 
 
-def is_mine(commit):
-    a = commit.get("author")
-    if a and isinstance(a, dict) and a.get("login", "").lower() == USER.lower():
+def is_mine(name, email):
+    if name.strip().lower() in AUTHOR_NAMES:
         return True
-    name = commit.get("commit", {}).get("author", {}).get("name", "").lower()
-    return name in AUTHOR_NAMES
+    e = email.lower()
+    return any(part in e for part in AUTHOR_EMAIL_PARTS)
 
 
 def skip_msg(msg):
-    return any(s in (msg or "").lower() for s in SKIP_MESSAGES)
+    m = (msg or "").lower()
+    return any(s in m for s in SKIP_MESSAGES)
 
 
-def utc_to_vancouver_date(date_str):
-    """Convert UTC ISO date string (e.g. '2025-03-24T23:45:00Z') to Vancouver local date string."""
-    dt_utc = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
-    dt_local = dt_utc.astimezone(TZ)
-    return dt_local.strftime("%Y-%m-%d")
+def is_lockfile(path):
+    if not IGNORE_LOCKFILES:
+        return False
+    base = path.rsplit("/", 1)[-1].lower()
+    # rename entries look like "dir/{old => new}/file" – judge by the last part
+    if "=>" in base:
+        base = base.split("=>")[-1].strip(" }")
+    return base in LOCKFILES
 
 
+def local_date(ts):
+    return datetime.fromtimestamp(int(ts), TZ).strftime("%Y-%m-%d")
 
-def get_branches(rname):
-    """All branch names, paginated (repos like idyll_v2 have hundreds of branches)."""
-    names = []
-    page = 1
-    while True:
-        data = api(f"https://api.github.com/repos/{rname}/branches?per_page=100&page={page}")
-        if not data or not isinstance(data, list):
-            break
-        names += [b["name"] for b in data if isinstance(b, dict) and b.get("name")]
-        if len(data) < 100:
-            break
-        page += 1
-    return names or ["main"]
 
-def order_branches(branches, default):
-    """Default branch first, so shared history is already seen for the other branches."""
-    branches = list(branches)
-    if default in branches:
-        branches.remove(default)
-        branches.insert(0, default)
-    return branches
+def scan_repo(path, start_date, seen_keys=None):
+    """Return (days, info) for one bare repo.
 
-def get_commits(rname, branch, cutoff, seen):
-    """Commits of a branch since cutoff, paginated.
-    Stops as soon as a full page is already seen (history shared with a scanned branch)."""
-    out = []
-    page = 1
-    while True:
-        data = api(
-            f"https://api.github.com/repos/{rname}/commits"
-            f"?sha={urllib.parse.quote(branch, safe='')}&since={cutoff}T00:00:00Z&per_page=100&page={page}"
-        )
-        if not data or not isinstance(data, list):
-            break
-        out.extend(data)
-        if len(data) < 100:
-            break
-        if all(c.get("sha") in seen for c in data):
-            break
-        page += 1
-    return out
+    days:  {YYYY-MM-DD: lines} for commits with local author date >= start_date
+    info:  counters and the set of foreign authors that were ignored
+    seen_keys is shared across repos so that the same work pushed to two repos
+    is counted once.
+    """
+    if seen_keys is None:
+        seen_keys = set()
+    since = (datetime.strptime(start_date, "%Y-%m-%d") - timedelta(days=14)).strftime("%Y-%m-%d")
+    out = run_git(
+        ["log", "--branches", "--no-merges", f"--since={since}",
+         "--format=@@%H%x09%ae%x09%an%x09%at%x09%s", "--numstat"],
+        cwd=path, timeout=LOG_TIMEOUT,
+    )
 
-def collect(repos):
-    today  = datetime.now(TZ).date()
-    cutoff = (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
-    stats  = defaultdict(int)
+    days = defaultdict(int)
+    info = {"commits": 0, "dups": 0, "skipped_msg": 0, "foreign": Counter(), "lines": 0}
 
-    print(f"Vancouver date: {today}, cutoff: {cutoff}")
+    def flush(cur):
+        if cur is None:
+            return
+        sha, email, name, ts, subj, adds, dels = cur
+        d = local_date(ts)
+        if d < start_date:
+            return
+        if not is_mine(name, email):
+            info["foreign"][f"{name} <{email}>"] += 1
+            return
+        if skip_msg(subj):
+            info["skipped_msg"] += 1
+            return
+        key = (email.lower(), ts, subj)
+        if key in seen_keys:
+            info["dups"] += 1
+            return
+        seen_keys.add(key)
+        info["commits"] += 1
+        changed = adds + dels
+        info["lines"] += changed
+        if changed:
+            days[d] += changed
 
-    for repo in repos:
-        rname  = repo["full_name"]
-        pushed = (repo.get("pushed_at") or "")[:10]
-        if pushed and pushed < cutoff:
-            continue
-
-        print(f"→ {rname}")
-        seen = set()
-        for branch in order_branches(get_branches(rname), repo.get("default_branch")):
-            commits = get_commits(rname, branch, cutoff, seen)
-            if not commits or not isinstance(commits, list):
-                continue
-            for c in commits:
-                sha = c.get("sha")
-                if not sha or sha in seen:
+    cur = None
+    for line in out.splitlines():
+        if line.startswith("@@"):
+            flush(cur)
+            parts = line[2:].split("\t", 4)
+            if len(parts) < 5:
+                parts += [""] * (5 - len(parts))
+            cur = [parts[0], parts[1], parts[2], parts[3], parts[4], 0, 0]
+        elif line.strip() and cur is not None:
+            cols = line.split("\t", 2)
+            if len(cols) == 3 and cols[0] != "-" and cols[1] != "-":
+                if is_lockfile(cols[2]):
                     continue
-                seen.add(sha)
-                if not is_mine(c):
-                    continue
-                msg = c.get("commit", {}).get("message", "")
-                if skip_msg(msg):
-                    continue
-                utc_date_str = c["commit"]["author"]["date"]
-                local_date  = utc_to_vancouver_date(utc_date_str)
-                detail      = api(f"https://api.github.com/repos/{rname}/commits/{sha}")
-                if detail and "stats" in detail:
-                    adds = detail["stats"].get("additions", 0)
-                    dels = detail["stats"].get("deletions", 0)
-                    changed = adds + dels
-                    if changed:
-                        print(f"  {local_date} +{adds:,}/-{dels:,}  {msg.split(chr(10))[0][:40]}")
-                    stats[local_date] += changed
-    return stats
+                try:
+                    cur[5] += int(cols[0])
+                    cur[6] += int(cols[1])
+                except ValueError:
+                    pass
+    flush(cur)
+    return days, info
+
+
+def collect(repos, start_date):
+    total = defaultdict(int)
+    seen_keys = set()
+    foreign_all = Counter()
+    tmp = tempfile.mkdtemp(prefix="dl_")
+    try:
+        for i, repo in enumerate(repos, 1):
+            name = repo["full_name"]
+            dest = os.path.join(tmp, f"r{i}.git")
+            t0 = time.time()
+            clone(name, dest)
+            t1 = time.time()
+            days, info = scan_repo(dest, start_date, seen_keys)
+            foreign_all.update(info["foreign"])
+            for d, v in days.items():
+                total[d] += v
+            print(f"→ {name}: clone {t1 - t0:.0f}s, log {time.time() - t1:.0f}s, "
+                  f"{info['commits']} commits, {info['lines']:,} lines, "
+                  f"{info['dups']} duplicates, {info['skipped_msg']} skipped by message",
+                  flush=True)
+            shutil.rmtree(dest, ignore_errors=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if foreign_all:
+        print("Ignored authors (not counted):")
+        for who, n in foreign_all.most_common(10):
+            print(f"   {n:5d}  {who}")
+    return total
+
+
+# ───────────────────────────── SVG / README ─────────────────────────────
 
 def generate_svg(stats):
     today    = datetime.now(TZ).date()
@@ -309,8 +379,8 @@ def update_readme():
         return
     with open(path) as f:
         content = f.read()
-    s   = "<!-- DAILY_LINES_START -->"
-    e   = "<!-- DAILY_LINES_END -->"
+    s = "<!-- DAILY_LINES_START -->"
+    e = "<!-- DAILY_LINES_END -->"
     img = '<img src="img/daily_lines.svg" alt="Daily Lines Added" width="100%">'
     block = f"{s}\n{img}\n{e}"
     if s in content:
@@ -321,34 +391,64 @@ def update_readme():
         f.write(content)
 
 
+# ─────────────────────────────────── main ───────────────────────────────────
+
 def main():
-    print(f"Daily update for {USER}, last {DAYS} days")
-    print(f"Current Vancouver date/time: {datetime.now(TZ).strftime('%Y-%m-%d %H:%M %Z')}")
+    now = datetime.now(TZ)
+    today = now.date()
+    print(f"Daily lines for {USER}, now {now.strftime('%Y-%m-%d %H:%M %Z')}, "
+          f"mode: {'FULL REBUILD of ' + str(today.year) if FULL else f'last {DAYS} days'}")
 
     repos = get_repos()
     print(f"Repos: {len(repos)}")
+    if not repos:
+        sys.exit("No repos found – refusing to overwrite the cache")
 
-    # load cache
-    stats = defaultdict(int)
+    if FULL:
+        start = f"{today.year}-01-01"
+    else:
+        start = (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
+
+    fresh = collect(repos, start)
+
+    stats = {}
     if os.path.exists(CACHE_PATH):
         with open(CACHE_PATH) as f:
-            for k, v in json.load(f).items():
-                stats[k] = v
-        print(f"Cache loaded: {len(stats)} days")
+            stats = json.load(f)
+    print(f"Cache loaded: {len(stats)} days")
 
-    # scan fresh data
-    new = collect(repos)
-    for k, val in new.items():
-        stats[k] = max(stats.get(k, 0), val)
-    # save updated cache
+    if FULL:
+        old_months = defaultdict(int)
+        for k, v in stats.items():
+            if k >= start:
+                old_months[k[:7]] += v
+        print("Before rebuild:", ", ".join(f"{m}={v:,}" for m, v in sorted(old_months.items())))
+        # replace the whole range exactly; earlier years stay as they were
+        for k in [k for k in stats if k >= start]:
+            del stats[k]
+        for k, v in fresh.items():
+            stats[k] = v
+    else:
+        # recent days: take the fresh value, but never lower a stored day
+        for k, v in fresh.items():
+            stats[k] = max(stats.get(k, 0), v)
+
     os.makedirs("img", exist_ok=True)
     with open(CACHE_PATH, "w") as f:
-        json.dump(dict(stats), f, indent=2, sort_keys=True)
+        json.dump(dict(sorted(stats.items())), f, indent=2, sort_keys=True)
 
-    svg = generate_svg(stats)
+    print("Last 14 days:")
+    for i in range(13, -1, -1):
+        d = (today - timedelta(days=i)).strftime("%Y-%m-%d")
+        print(f"   {d}  {stats.get(d, 0):>9,}")
+    months = defaultdict(int)
+    for k, v in stats.items():
+        if k.startswith(str(today.year)):
+            months[k[:7]] += v
+    print("Months:", ", ".join(f"{m}={v:,}" for m, v in sorted(months.items())))
+
     with open("img/daily_lines.svg", "w") as f:
-        f.write(svg)
-
+        f.write(generate_svg(stats))
     update_readme()
     print("Done!")
 
