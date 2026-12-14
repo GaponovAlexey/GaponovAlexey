@@ -4,8 +4,8 @@ concurrency:
   cancel-in-progress: false
 on:
   schedule:
-    # Kelowna (BC) is UTC-7 all year: 07:05 UTC = 00:05, 19:05 UTC = 12:05 local
-    - cron: '5 7,19 * * *'
+    # Kelowna (BC) is UTC-7 all year: 07:00 UTC = 00:00, 19:00 UTC = 12:00 local
+    - cron: '0 7,19 * * *'
   workflow_dispatch:
     inputs:
       full:
