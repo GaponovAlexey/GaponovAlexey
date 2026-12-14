@@ -4,9 +4,8 @@ concurrency:
   cancel-in-progress: false
 on:
   schedule:
-    # 07:00 UTC = 23:00 PST (UTC-8, зима) / 00:00 PDT (UTC-7, лето)
-    # Kelowna переходит на летнее время в марте, на зимнее в ноябре
-    - cron: '0 5,17 * * *'  # 22:00 & 10:00 PDT Kelowna (twice a day)
+    # Kelowna (BC) is UTC-7 all year: 07:05 UTC = 00:05, 19:05 UTC = 12:05 local
+    - cron: '5 7,19 * * *'
   workflow_dispatch:
     inputs:
       full:
