@@ -41,24 +41,30 @@ CACHE_PATH = "img/daily_lines_cache.json"
 
 def api(url):
     req = urllib.request.Request(url, headers=HEADERS)
-    for attempt in range(3):
+    for attempt in range(5):
         try:
-            with urllib.request.urlopen(req) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            if e.code == 403:
-                print(f"  rate limit, waiting 20s... ({attempt+1}/3)")
-                time.sleep(20)
+            if e.code in (403, 429):
+                reset = e.headers.get("X-RateLimit-Reset")
+                remaining = e.headers.get("X-RateLimit-Remaining")
+                if remaining == "0" and reset:
+                    wait = max(5, min(int(reset) - int(time.time()) + 3, 3700))
+                else:
+                    wait = 30 * (attempt + 1)
+                print(f" rate limit, waiting {wait}s... ({attempt+1}/5)", flush=True)
+                time.sleep(wait)
                 continue
             if e.code in (404, 409, 422):
                 return None
-            print(f"  HTTP {e.code}: {url}")
+            print(f" HTTP {e.code}: {url}")
             return None
         except Exception as ex:
-            print(f"  err: {ex}")
-            return None
+            print(f" err: {ex}")
+            time.sleep(2)
+            continue
     return None
-
 
 def get_repos():
     repos = []
@@ -108,8 +114,17 @@ def get_branches(rname):
         page += 1
     return names or ["main"]
 
-def get_commits(rname, branch, cutoff):
-    """All commits of a branch since cutoff, paginated."""
+def order_branches(branches, default):
+    """Default branch first, so shared history is already seen for the other branches."""
+    branches = list(branches)
+    if default in branches:
+        branches.remove(default)
+        branches.insert(0, default)
+    return branches
+
+def get_commits(rname, branch, cutoff, seen):
+    """Commits of a branch since cutoff, paginated.
+    Stops as soon as a full page is already seen (history shared with a scanned branch)."""
     out = []
     page = 1
     while True:
@@ -121,6 +136,8 @@ def get_commits(rname, branch, cutoff):
             break
         out.extend(data)
         if len(data) < 100:
+            break
+        if all(c.get("sha") in seen for c in data):
             break
         page += 1
     return out
@@ -140,8 +157,8 @@ def collect(repos):
 
         print(f"→ {rname}")
         seen = set()
-        for branch in get_branches(rname):
-            commits = get_commits(rname, branch, cutoff)
+        for branch in order_branches(get_branches(rname), repo.get("default_branch")):
+            commits = get_commits(rname, branch, cutoff, seen)
             if not commits or not isinstance(commits, list):
                 continue
             for c in commits:
