@@ -42,7 +42,7 @@ DAYS = 14                      # re-scan window in normal mode
 FULL = os.environ.get("FULL_REBUILD", "").lower() in ("1", "true", "yes")
 TZ = ZoneInfo("America/Vancouver")
 
-AUTHOR_NAMES = {"gaponovalexey", "alexey", "alexey gaponov", "gaponov alexey"}
+AUTHOR_NAMES = {"gaponovalexey", "alexey", "alexey gaponov", "gaponov alexey", "kekelberi"}
 AUTHOR_EMAIL_PARTS = ("gaponovalexey",)      # matches the GitHub noreply address
 
 SKIP_MESSAGES = [
