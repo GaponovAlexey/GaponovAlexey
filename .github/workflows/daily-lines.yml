@@ -1,16 +1,22 @@
 name: Daily Lines Stats
 concurrency:
   group: daily-lines
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   schedule:
     # 07:00 UTC = 23:00 PST (UTC-8, зима) / 00:00 PDT (UTC-7, лето)
     # Kelowna переходит на летнее время в марте, на зимнее в ноябре
     - cron: '0 5,17 * * *'  # 22:00 & 10:00 PDT Kelowna (twice a day)
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Rebuild the whole year from scratch (exact)"
+        type: boolean
+        default: false
 jobs:
   update-stats:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: write
     steps:
@@ -24,6 +30,7 @@ jobs:
       - name: Generate daily lines chart
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          FULL_REBUILD: ${{ inputs.full }}
         run: python scripts/daily_lines.py
       - name: Commit and push
         env:
