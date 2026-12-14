@@ -2,23 +2,29 @@
 """
 Daily lines chart for the profile README.
 
-How the numbers are counted (exact, no GitHub REST rate limits):
+Counting rules (constants below):
   * every non-fork repo owned by USER is cloned (bare, all branches) and read
-    with git log --branches --no-merges --numstat;
-  * a commit is counted once, even if it is on many branches; rebased /
-    cherry-picked copies (same author, author time and subject) count once;
-  * merge commits are NOT counted (their diff is just other commits again);
-  * lines = additions + deletions, lockfiles are ignored (see LOCKFILES);
-  * the day is the AUTHOR date in America/Vancouver time;
-  * only commits written by USER are counted.
+    with git log --branches --no-merges --numstat --since-as-filter;
+  * only commits whose author is in COUNT_AUTHORS count ("you" = AUTHOR_NAMES /
+    AUTHOR_EMAIL_PARTS, "claude" = commits authored by Claude);
+  * a change is counted once: the same commit on many branches and rebased,
+    cherry-picked or copied commits (same author time + subject, or the same
+    set of files with the same line counts) count once, also across repos;
+  * merge commits and root commits (a repo's first commit = an import) are
+    not counted;
+  * generated / vendored files are never counted (lockfiles, build output,
+    codegen, node_modules, ...);
+  * COUNT_KINDS chooses which kinds of files count (code, docs, data, other);
+  * COUNT_DELETIONS: False = added lines only, True = added + deleted;
+  * the day is the AUTHOR date in America/Vancouver time.
 
-Modes:
-  default            re-scan the last DAYS days; a stored day is never lowered
-  FULL_REBUILD=1     re-scan the whole current year and REPLACE the stored days
-                     with the exact result (older years are kept untouched)
+Modes (env):
+  default          re-scan the last DAYS days; a stored day is never lowered
+  FULL_REBUILD=1   re-scan the whole current year and REPLACE those days
+  REPORT_ONLY=1    scan the whole year, print a breakdown, write nothing
 
-Any clone/log failure aborts the run (non-zero exit) instead of silently
-writing smaller numbers.
+The Actions log of this public repo is public, so the script prints no
+commit messages, file paths, e-mails or names of private repos.
 """
 
 import os
@@ -28,6 +34,7 @@ import json
 import time
 import base64
 import shutil
+import hashlib
 import tempfile
 import subprocess
 import urllib.request
@@ -40,27 +47,61 @@ TOKEN = os.environ.get("GH_TOKEN", "")
 USER = "GaponovAlexey"
 DAYS = 14                      # re-scan window in normal mode
 FULL = os.environ.get("FULL_REBUILD", "").lower() in ("1", "true", "yes")
+REPORT = os.environ.get("REPORT_ONLY", "").lower() in ("1", "true", "yes")
 TZ = ZoneInfo("America/Vancouver")
 
+# ── what counts ──
+COUNT_AUTHORS = {"you"}                          # add "claude" to count Claude's commits
+COUNT_KINDS = {"code", "docs", "data", "other"}  # file kinds that count
+COUNT_DELETIONS = True                           # False = only added lines
+SKIP_ROOT_COMMITS = True                         # first commit of a repo = import
+CONTENT_DEDUP_MIN = 20                           # same-diff copies of >= N lines count once
+
 AUTHOR_NAMES = {"gaponovalexey", "alexey", "alexey gaponov", "gaponov alexey", "kekelberi"}
-AUTHOR_EMAIL_PARTS = ("gaponovalexey",)      # matches the GitHub noreply address
+AUTHOR_EMAIL_PARTS = ("gaponovalexey", "alexei.gaponov")
 
 SKIP_MESSAGES = [
     "update daily lines stats", "update stats", "update readme",
     "auto update", "ci: update", "github actions",
 ]
 
-# Regenerated files are not "lines written". Set to False to count them.
-IGNORE_LOCKFILES = True
-LOCKFILES = (
+CODE_EXT = {
+    "rs", "ts", "tsx", "js", "jsx", "mjs", "cjs", "dart", "py", "go", "swift", "kt",
+    "kts", "java", "c", "h", "cc", "cpp", "hpp", "cs", "rb", "php", "vue", "svelte",
+    "astro", "css", "scss", "sass", "less", "html", "htm", "sql", "sh", "bash", "zsh",
+    "fish", "ps1", "wgsl", "glsl", "hlsl", "metal", "proto", "graphql", "gql", "lua",
+    "zig", "ex", "exs", "erl", "hs", "ml", "scala", "clj", "r", "m", "mm", "gradle",
+    "cmake", "nix", "tf", "hcl", "dockerfile", "makefile", "just", "ipynb",
+}
+DOC_EXT = {"md", "mdx", "txt", "rst", "adoc", "org"}
+DATA_EXT = {
+    "json", "jsonc", "json5", "jsonl", "yaml", "yml", "toml", "xml", "csv", "tsv",
+    "svg", "ini", "cfg", "conf", "env", "plist", "arb", "po", "properties", "lock",
+}
+CODE_NAMES = {"dockerfile", "makefile", "justfile", "rakefile", "gemfile", "procfile"}
+
+LOCKFILES = {
     "cargo.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb",
     "bun.lock", "pubspec.lock", "podfile.lock", "composer.lock", "poetry.lock",
     "gemfile.lock", "flake.lock", "go.sum", "package.resolved", "packages.lock.json",
+    "uv.lock", "pipfile.lock", "deno.lock", "npm-shrinkwrap.json",
+}
+GEN_SUFFIXES = (
+    ".min.js", ".min.css", ".map", ".g.dart", ".freezed.dart", ".gr.dart",
+    ".mocks.dart", ".config.dart", ".pb.go", ".pb.dart", ".pbjson.dart",
+    ".pbenum.dart", ".pbserver.dart", ".pb.rs", "_pb2.py", ".snap", ".d.ts.map",
+    ".bundle.js", ".chunk.js",
 )
+GEN_DIRS = {
+    "node_modules", "dist", "build", "target", "vendor", ".sqlx", ".dart_tool",
+    "pods", ".next", ".nuxt", ".svelte-kit", ".expo", "coverage", "generated",
+    "__generated__", "__snapshots__", ".turbo", ".vercel", "bower_components",
+    ".gradle", "deriveddata", "pkg",
+}
 
 CACHE_PATH = "img/daily_lines_cache.json"
 CLONE_TIMEOUT = 1800
-LOG_TIMEOUT = 1800
+LOG_TIMEOUT = 2400
 
 
 # ───────────────────────── GitHub API (repo list only) ─────────────────────────
@@ -84,7 +125,7 @@ def api(url):
         except Exception as ex:                      # network hiccup
             last = str(ex)
             time.sleep(5)
-    raise RuntimeError(f"GitHub API failed for {url}: {last}")
+    raise RuntimeError(f"GitHub API failed: {last}")
 
 
 def get_repos():
@@ -108,6 +149,68 @@ def get_repos():
     return repos
 
 
+# ───────────────────────────── classification ─────────────────────────────
+
+def is_mine(name, email):
+    if name.strip().lower() in AUTHOR_NAMES:
+        return True
+    e = email.lower()
+    return any(part in e for part in AUTHOR_EMAIL_PARTS)
+
+
+def author_kind(name, email):
+    if is_mine(name, email):
+        return "you"
+    n, e = name.lower(), email.lower()
+    if "claude" in n or e.endswith("@anthropic.com"):
+        return "claude"
+    if "[bot]" in n or "bot@" in e or "deploy" in n or "deploy@" in e:
+        return "bot"
+    return "other"
+
+
+def skip_msg(msg):
+    m = (msg or "").lower()
+    return any(s in m for s in SKIP_MESSAGES)
+
+
+def new_path(path):
+    """numstat shows renames as 'a/{old => new}/b' or 'old => new'."""
+    if "=>" not in path:
+        return path
+    if "{" in path and "}" in path:
+        pre, rest = path.split("{", 1)
+        mid, post = rest.split("}", 1)
+        new = mid.split("=>")[-1].strip()
+        return (pre + new + post).replace("//", "/")
+    return path.split("=>")[-1].strip()
+
+
+def file_kind(path):
+    """code / docs / data / other / generated"""
+    p = new_path(path).strip('"').lower()
+    parts = p.split("/")
+    base = parts[-1]
+    if base in LOCKFILES or base.endswith(GEN_SUFFIXES):
+        return "generated"
+    if any(d in GEN_DIRS for d in parts[:-1]):
+        return "generated"
+    if base in CODE_NAMES:
+        return "code"
+    ext = base.rsplit(".", 1)[-1] if "." in base else ""
+    if ext in CODE_EXT:
+        return "code"
+    if ext in DOC_EXT:
+        return "docs"
+    if ext in DATA_EXT:
+        return "data"
+    return "other"
+
+
+def local_date(ts):
+    return datetime.fromtimestamp(int(ts), TZ).strftime("%Y-%m-%d")
+
+
 # ───────────────────────────── git scanning ─────────────────────────────
 
 def run_git(args, cwd=None, timeout=600):
@@ -115,7 +218,8 @@ def run_git(args, cwd=None, timeout=600):
                        encoding="utf-8", errors="replace", timeout=timeout,
                        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     if p.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args[:3])} failed: {p.stderr.strip()[:300]}")
+        raise RuntimeError(f"git {args[0] if args[0] != '-c' else args[2]} failed: "
+                           f"{p.stderr.strip()[:300]}")
     return p.stdout
 
 
@@ -129,126 +233,178 @@ def clone(full_name, dest):
     run_git(args, timeout=CLONE_TIMEOUT)
 
 
-def is_mine(name, email):
-    if name.strip().lower() in AUTHOR_NAMES:
-        return True
-    e = email.lower()
-    return any(part in e for part in AUTHOR_EMAIL_PARTS)
-
-
-def skip_msg(msg):
-    m = (msg or "").lower()
-    return any(s in m for s in SKIP_MESSAGES)
-
-
-def is_lockfile(path):
-    if not IGNORE_LOCKFILES:
-        return False
-    base = path.rsplit("/", 1)[-1].lower()
-    # rename entries look like "dir/{old => new}/file" – judge by the last part
-    if "=>" in base:
-        base = base.split("=>")[-1].strip(" }")
-    return base in LOCKFILES
-
-
-def local_date(ts):
-    return datetime.fromtimestamp(int(ts), TZ).strftime("%Y-%m-%d")
-
-
-def scan_repo(path, start_date, seen_keys=None):
-    """Return (days, info) for one bare repo.
-
-    days:  {YYYY-MM-DD: lines} for commits with local author date >= start_date
-    info:  counters and the set of foreign authors that were ignored
-    seen_keys is shared across repos so that the same work pushed to two repos
-    is counted once.
-    """
-    if seen_keys is None:
-        seen_keys = set()
-    since = (datetime.strptime(start_date, "%Y-%m-%d") - timedelta(days=14)).strftime("%Y-%m-%d")
+def read_commits(path, since):
+    """Yield commits: (parents, email, name, ts, subject, [(adds, dels, path)])."""
     out = run_git(
-        ["log", "--branches", "--no-merges", f"--since={since}",
-         "--format=@@%H%x09%ae%x09%an%x09%at%x09%s", "--numstat"],
+        ["-c", "core.quotepath=off", "log", "--branches", "--no-merges", "-M",
+         f"--since-as-filter={since}",
+         "--format=@@%H%x09%P%x09%ae%x09%an%x09%at%x09%s", "--numstat"],
         cwd=path, timeout=LOG_TIMEOUT,
     )
-
-    days = defaultdict(int)
-    info = {"commits": 0, "dups": 0, "skipped_msg": 0, "foreign": Counter(), "lines": 0}
-
-    def flush(cur):
-        if cur is None:
-            return
-        sha, email, name, ts, subj, adds, dels = cur
-        d = local_date(ts)
-        if d < start_date:
-            return
-        if not is_mine(name, email):
-            info["foreign"][f"{name} <{email}>"] += 1
-            return
-        if skip_msg(subj):
-            info["skipped_msg"] += 1
-            return
-        key = (email.lower(), ts, subj)
-        if key in seen_keys:
-            info["dups"] += 1
-            return
-        seen_keys.add(key)
-        info["commits"] += 1
-        changed = adds + dels
-        info["lines"] += changed
-        if changed:
-            days[d] += changed
-
     cur = None
     for line in out.splitlines():
         if line.startswith("@@"):
-            flush(cur)
-            parts = line[2:].split("\t", 4)
-            if len(parts) < 5:
-                parts += [""] * (5 - len(parts))
-            cur = [parts[0], parts[1], parts[2], parts[3], parts[4], 0, 0]
-        elif line.strip() and cur is not None:
+            if cur:
+                yield cur
+            parts = (line[2:].split("\t", 5) + [""] * 6)[:6]
+            _sha, parents, email, name, ts, subj = parts
+            cur = (len(parents.split()), email, name, ts, subj, [])
+        elif cur and line.strip():
             cols = line.split("\t", 2)
             if len(cols) == 3 and cols[0] != "-" and cols[1] != "-":
-                if is_lockfile(cols[2]):
-                    continue
                 try:
-                    cur[5] += int(cols[0])
-                    cur[6] += int(cols[1])
+                    cur[5].append((int(cols[0]), int(cols[1]), cols[2]))
                 except ValueError:
                     pass
-    flush(cur)
-    return days, info
+    if cur:
+        yield cur
+
+
+class Scan:
+    """Walks repos and keeps both the chart values and a breakdown report."""
+
+    def __init__(self, start_date):
+        self.start = start_date
+        self.since = (datetime.strptime(start_date, "%Y-%m-%d")
+                      - timedelta(days=30)).strftime("%Y-%m-%d")   # committer-date margin
+        self.days = defaultdict(int)                 # chart value per day
+        self.rep = defaultdict(Counter)              # month -> counters
+        self.seen_meta = set()
+        self.seen_diff = set()
+        self.authors = Counter()
+
+    def value(self, files):
+        v = 0
+        for a, d, kind in files:
+            if kind in COUNT_KINDS:
+                v += a + (d if COUNT_DELETIONS else 0)
+        return v
+
+    def add_repo(self, path):
+        n_commits = n_lines = 0
+        for parents, email, name, ts, subj, files in read_commits(path, self.since):
+            day = local_date(ts)
+            if day < self.start:
+                continue
+            month = day[:7]
+            R = self.rep[month]
+            ak = author_kind(name, email)
+            self.authors[(ak, name)] += 1
+            if skip_msg(subj):
+                R["skipped_msg_commits"] += 1
+                continue
+            kinded = [(a, d, file_kind(p)) for a, d, p in files]
+            raw = sum(a + d for a, d, _ in kinded)
+            old_rule = sum(a + d for a, d, p in files
+                           if new_path(p).rsplit("/", 1)[-1].lower() not in LOCKFILES)
+
+            meta = (email.lower(), ts, subj)
+            if meta in self.seen_meta:               # same commit on another branch
+                continue
+            self.seen_meta.add(meta)
+            if ak == "you":
+                R["old_rule"] += old_rule            # what the previous version counted
+
+            if raw >= CONTENT_DEDUP_MIN:
+                fp = hashlib.sha1("\n".join(sorted(
+                    f"{a}\t{d}\t{new_path(p)}" for a, d, p in files)).encode()).hexdigest()
+                if fp in self.seen_diff:             # copy with a new author date
+                    R[f"{ak}:copies"] += raw
+                    continue
+                self.seen_diff.add(fp)
+
+            if parents == 0 and SKIP_ROOT_COMMITS:   # repo import
+                R[f"{ak}:root_import"] += raw
+                continue
+
+            R[f"{ak}:commits"] += 1
+            for a, d, k in kinded:
+                R[f"{ak}:{k}:add"] += a
+                R[f"{ak}:{k}:del"] += d
+            if raw >= 10000:
+                R[f"{ak}:huge_commits"] += 1
+                R[f"{ak}:huge_lines"] += raw
+
+            if ak in COUNT_AUTHORS:
+                v = self.value(kinded)
+                if v:
+                    self.days[day] += v
+                    n_lines += v
+                n_commits += 1
+        return n_commits, n_lines
 
 
 def collect(repos, start_date):
-    total = defaultdict(int)
-    seen_keys = set()
-    foreign_all = Counter()
+    scan = Scan(start_date)
     tmp = tempfile.mkdtemp(prefix="dl_")
     try:
         for i, repo in enumerate(repos, 1):
-            name = repo["full_name"]
+            label = repo["full_name"] if not repo.get("private") else f"private repo #{i}"
             dest = os.path.join(tmp, f"r{i}.git")
             t0 = time.time()
-            clone(name, dest)
+            clone(repo["full_name"], dest)
             t1 = time.time()
-            days, info = scan_repo(dest, start_date, seen_keys)
-            foreign_all.update(info["foreign"])
-            for d, v in days.items():
-                total[d] += v
-            print(f"→ {name}: clone {t1 - t0:.0f}s, log {time.time() - t1:.0f}s, "
-                  f"{info['commits']} commits, {info['lines']:,} lines, "
-                  f"{info['dups']} duplicates, {info['skipped_msg']} skipped by message",
-                  flush=True)
+            c, l = scan.add_repo(dest)
+            if c or time.time() - t0 > 20:
+                print(f"→ {label}: clone {t1 - t0:.0f}s, log {time.time() - t1:.0f}s, "
+                      f"{c} commits, {l:,} lines", flush=True)
             shutil.rmtree(dest, ignore_errors=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    if foreign_all:
-        print("Ignored authors (not counted):")
-        for who, n in foreign_all.most_common(10):
-            print(f"   {n:5d}  {who}")
-    return total
+    print("Commits by author kind (names only):")
+    for (ak, name), n in scan.authors.most_common(15):
+        print(f"   {n:6d}  {ak:6s}  {name}")
+    return scan
+
+
+def k(n):
+    return f"{n / 1000:,.0f}k" if n >= 10000 else f"{n:,}"
+
+
+def print_report(scan):
+    print("\n=== BREAKDOWN BY MONTH (lines; a = added, d = deleted) ===")
+    hdr = ("month    old_rule | you: code a/d      docs a/d        data a/d        other a/d"
+           "      | generated  copies  imports huge(n) | claude code a/d")
+    print(hdr)
+    tot = Counter()
+    for m in sorted(scan.rep):
+        R = scan.rep[m]
+        tot.update(R)
+        def ad(who, kind):
+            return f"{k(R[f'{who}:{kind}:add'])}/{k(R[f'{who}:{kind}:del'])}"
+        gen = R["you:generated:add"] + R["you:generated:del"]
+        print(f"{m}  {k(R['old_rule']):>8} | {ad('you','code'):>14}  {ad('you','docs'):>14}  "
+              f"{ad('you','data'):>14}  {ad('you','other'):>14} | {k(gen):>9} "
+              f"{k(R['you:copies']):>7} {k(R['you:root_import']):>8} "
+              f"{R['you:huge_commits']:>4} | {ad('claude','code'):>14}")
+    print("\n=== YEAR TOTALS (you) ===")
+    for kind in ("code", "docs", "data", "other", "generated"):
+        print(f"   {kind:9s} +{tot[f'you:{kind}:add']:>11,}  -{tot[f'you:{kind}:del']:>11,}")
+    print(f"   copies (counted once elsewhere): {tot['you:copies']:,}")
+    print(f"   root imports: {tot['you:root_import']:,}")
+    print(f"   commits >= 10k lines: {tot['you:huge_commits']} ({tot['you:huge_lines']:,} lines)")
+    print(f"   commits counted: {tot['you:commits']:,}")
+    print(f"   previous rule total: {tot['old_rule']:,}")
+    print("=== YEAR TOTALS (claude) ===")
+    for kind in ("code", "docs", "data", "other", "generated"):
+        print(f"   {kind:9s} +{tot[f'claude:{kind}:add']:>11,}  -{tot[f'claude:{kind}:del']:>11,}")
+    print(f"   commits: {tot['claude:commits']:,}")
+
+    print("\n=== CANDIDATE CHART RULES, per month (you) ===")
+    rules = {
+        "all a+d":   ({"code", "docs", "data", "other"}, True),
+        "code a+d":  ({"code"}, True),
+        "code a":    ({"code"}, False),
+        "code+docs a": ({"code", "docs"}, False),
+    }
+    print("month    " + "  ".join(f"{r:>12}" for r in rules))
+    for m in sorted(scan.rep):
+        R = scan.rep[m]
+        row = []
+        for kinds, dels in rules.values():
+            v = sum(R[f"you:{x}:add"] + (R[f"you:{x}:del"] if dels else 0) for x in kinds)
+            row.append(f"{k(v):>12}")
+        print(f"{m}  " + "  ".join(row))
 
 
 # ───────────────────────────── SVG / README ─────────────────────────────
@@ -396,21 +552,29 @@ def update_readme():
 def main():
     now = datetime.now(TZ)
     today = now.date()
-    print(f"Daily lines for {USER}, now {now.strftime('%Y-%m-%d %H:%M %Z')}, "
-          f"mode: {'FULL REBUILD of ' + str(today.year) if FULL else f'last {DAYS} days'}")
+    full = FULL or REPORT
+    mode = "REPORT ONLY" if REPORT else ("FULL REBUILD" if FULL else f"last {DAYS} days")
+    print(f"Daily lines for {USER}, now {now.strftime('%Y-%m-%d %H:%M %Z')}, mode: {mode}")
+    print(f"Rules: authors={sorted(COUNT_AUTHORS)} kinds={sorted(COUNT_KINDS)} "
+          f"deletions={COUNT_DELETIONS} skip_root={SKIP_ROOT_COMMITS}")
+
+    start = f"{today.year}-01-01" if full else (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
 
     repos = get_repos()
-    print(f"Repos: {len(repos)}")
     if not repos:
         sys.exit("No repos found – refusing to overwrite the cache")
+    if not full:   # nightly: only repos pushed inside the window
+        repos = [r for r in repos if (r.get("pushed_at") or "")[:10] >= start]
+    print(f"Repos to scan: {len(repos)}")
 
-    if FULL:
-        start = f"{today.year}-01-01"
-    else:
-        start = (today - timedelta(days=DAYS)).strftime("%Y-%m-%d")
+    scan = collect(repos, start)
 
-    fresh = collect(repos, start)
+    if REPORT:
+        print_report(scan)
+        print("Report only – nothing written.")
+        return
 
+    fresh = scan.days
     stats = {}
     if os.path.exists(CACHE_PATH):
         with open(CACHE_PATH) as f:
@@ -418,20 +582,15 @@ def main():
     print(f"Cache loaded: {len(stats)} days")
 
     if FULL:
-        old_months = defaultdict(int)
-        for k, v in stats.items():
-            if k >= start:
-                old_months[k[:7]] += v
-        print("Before rebuild:", ", ".join(f"{m}={v:,}" for m, v in sorted(old_months.items())))
         # replace the whole range exactly; earlier years stay as they were
-        for k in [k for k in stats if k >= start]:
-            del stats[k]
-        for k, v in fresh.items():
-            stats[k] = v
+        for key in [key for key in stats if key >= start]:
+            del stats[key]
+        for key, v in fresh.items():
+            stats[key] = v
     else:
         # recent days: take the fresh value, but never lower a stored day
-        for k, v in fresh.items():
-            stats[k] = max(stats.get(k, 0), v)
+        for key, v in fresh.items():
+            stats[key] = max(stats.get(key, 0), v)
 
     os.makedirs("img", exist_ok=True)
     with open(CACHE_PATH, "w") as f:
@@ -442,9 +601,9 @@ def main():
         d = (today - timedelta(days=i)).strftime("%Y-%m-%d")
         print(f"   {d}  {stats.get(d, 0):>9,}")
     months = defaultdict(int)
-    for k, v in stats.items():
-        if k.startswith(str(today.year)):
-            months[k[:7]] += v
+    for key, v in stats.items():
+        if key.startswith(str(today.year)):
+            months[key[:7]] += v
     print("Months:", ", ".join(f"{m}={v:,}" for m, v in sorted(months.items())))
 
     with open("img/daily_lines.svg", "w") as f:
