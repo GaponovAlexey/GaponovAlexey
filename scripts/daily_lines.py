@@ -10,6 +10,7 @@ import re
 import json
 import urllib.request
 import urllib.error
+import urllib.parse
 import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -94,10 +95,35 @@ def utc_to_vancouver_date(date_str):
 
 
 def get_branches(rname):
-    data = api(f"https://api.github.com/repos/{rname}/branches?per_page=100")
-    if not data or not isinstance(data, list):
-        return ["main"]
-    return [b["name"] for b in data if isinstance(b, dict) and b.get("name")]
+    """All branch names, paginated (repos like idyll_v2 have hundreds of branches)."""
+    names = []
+    page = 1
+    while True:
+        data = api(f"https://api.github.com/repos/{rname}/branches?per_page=100&page={page}")
+        if not data or not isinstance(data, list):
+            break
+        names += [b["name"] for b in data if isinstance(b, dict) and b.get("name")]
+        if len(data) < 100:
+            break
+        page += 1
+    return names or ["main"]
+
+def get_commits(rname, branch, cutoff):
+    """All commits of a branch since cutoff, paginated."""
+    out = []
+    page = 1
+    while True:
+        data = api(
+            f"https://api.github.com/repos/{rname}/commits"
+            f"?sha={urllib.parse.quote(branch, safe='')}&since={cutoff}T00:00:00Z&per_page=100&page={page}"
+        )
+        if not data or not isinstance(data, list):
+            break
+        out.extend(data)
+        if len(data) < 100:
+            break
+        page += 1
+    return out
 
 def collect(repos):
     today  = datetime.now(TZ).date()
@@ -115,10 +141,7 @@ def collect(repos):
         print(f"→ {rname}")
         seen = set()
         for branch in get_branches(rname):
-            commits = api(
-                f"https://api.github.com/repos/{rname}/commits"
-                f"?sha={branch}&since={cutoff}T00:00:00Z&per_page=100"
-            )
+            commits = get_commits(rname, branch, cutoff)
             if not commits or not isinstance(commits, list):
                 continue
             for c in commits:
@@ -298,8 +321,8 @@ def main():
 
     # scan fresh data
     new = collect(repos)
-    for k, v in new.items():
-        stats[k] = v
+    for k, val in new.items():
+        stats[k] = max(stats.get(k, 0), val)
     # save updated cache
     os.makedirs("img", exist_ok=True)
     with open(CACHE_PATH, "w") as f:
