@@ -449,21 +449,55 @@ def fetch_weeks(login, token):
     return weeks
 
 
-def calendar_column(height, intensity):
-    # Left and right faces have different lighting, with softer light near the base.
-    rgb = (33 + 162 * intensity, 68 + 187 * intensity**0.72, 35 + 115 * intensity)
+# Reuse the same beveled cap and trim the moving columns at their fixed bases.
+CALENDAR_DEFS = """<style>
+.p{clip-path:url(#floor)}
+@media (prefers-reduced-motion:no-preference){
+  .p>use{animation:rise .83s cubic-bezier(.22,.74,.23,1) var(--t) backwards,
+                   flash .56s ease-in-out calc(var(--t) + .47s)}
+  @keyframes rise{from{transform:translateY(var(--lift))}}
+  @keyframes flash{42%{color:#d7ffac}}
+}
+</style>
+<defs>
+<clipPath id="floor">
+  <path d="M-12-150H16V4.8Q16 5.3 13.4 6.5L6 11.5Q4 12.8 1 11.9L-10 8.6Q-12 8-12 7Z"/>
+</clipPath>
+<linearGradient id="side">
+  <stop stop-color="#062716" stop-opacity=".65"/>
+  <stop offset=".08" stop-color="#052813" stop-opacity=".38"/>
+  <stop offset=".47" stop-color="#021d14" stop-opacity=".33"/>
+  <stop offset=".56" stop-color="#092510" stop-opacity=".15"/>
+  <stop offset=".63" stop-color="#193a11" stop-opacity=".06"/>
+  <stop offset=".91" stop-color="#1c4111" stop-opacity=".14"/>
+  <stop offset="1" stop-color="#032915" stop-opacity=".36"/>
+</linearGradient>
+<linearGradient id="shade" x2="0" y2="1">
+  <stop stop-color="#012719" stop-opacity="0"/>
+  <stop offset=".6" stop-color="#06291b" stop-opacity=".27"/>
+  <stop offset="1" stop-color="#00150f" stop-opacity=".69"/>
+</linearGradient>
+<linearGradient id="shine" x2=".3" y2="1">
+  <stop stop-color="#fff" stop-opacity=".23"/>
+  <stop offset=".55" stop-color="#efffd9" stop-opacity=".035"/>
+  <stop offset="1" stop-color="#efffd9" stop-opacity=".14"/>
+</linearGradient>
+<path id="top" d="M-10.3 6L-2 1Q-.3 0 2.2.7L13.5 4.1Q16.2 5 13.6 6.5L5.9 11.2Q4.1 12.4 1.5 11.6L-10 8.1Q-12.8 7.3-10.3 6Z"/>
+<g id="cap">
+  <use xlink:href="#top" fill="currentColor"/>
+  <use xlink:href="#top" fill="url(#shine)" stroke="#eaffd6" stroke-opacity=".34" stroke-width=".55"/>
+</g>"""
 
-    def color(factor):
-        return "#" + "".join(f"{round(c * factor):02x}" for c in rgb)
 
-    h = height
+def calendar_column(h):
+    body = (f'M-11.4 7L0 2 14.9 5.2V{h+5.2}Q14.9 {h+5.8} 13.6 {h+6.5}'
+            f'L5.9 {h+11.2}q-1.8 1.2-4.4.4L-10 {h+8.1}q-1.4-.4-1.4-1Z')
     return (
-        f'<g id="c{h}">'
-        f'<path fill="{color(0.58)}" d="M-12.5 7.7l15.4 5.8v{h}l-15.4-5.8Z"/>'
-        f'<path fill="{color(0.83)}" d="M2.9 13.5l12.5-7.7v{h}l-12.5 7.7Z"/>'
-        f'<path fill="url(#shade)" d="M-12.5 7.7l15.4 5.8 12.5-7.7v{h}l-12.5 7.7-15.4-5.8Z"/>'
-        f'<path fill="{color(1)}" d="M0 0l15.4 5.8-12.5 7.7-15.4-5.8Z"/>'
-        '</g>'
+        f'<path id="b{h}" d="{body}"/><g id="c{h}">'
+        f'<use xlink:href="#b{h}" fill="currentColor"/>'
+        f'<use xlink:href="#b{h}" fill="url(#side)"/>'
+        f'<use xlink:href="#b{h}" fill="url(#shade)"/>'
+        '<use xlink:href="#cap"/></g>'
     )
 
 
@@ -474,31 +508,35 @@ def render_calendar(weeks):
     for week, days in enumerate(weeks):
         for day in days:
             weekday = day["weekday"]
-            # Square-root scaling keeps quieter weeks legible alongside large peaks.
-            h = 4 + round(128 * sqrt(day["contributionCount"] / peak))
+            # Compress large spikes without losing the shape of quieter weeks.
+            h = 4 + round(120 * sqrt(day["contributionCount"] / peak))
             if h not in shapes:
-                shapes[h] = calendar_column(h, (h - 4) / 128)
-            x, y = 16 * week - 13 * weekday, 6 * week + 8 * weekday
-            tiles.append((x, y, h))
+                shapes[h] = calendar_column(h)
+            x, y = 16 * week - 12 * weekday, 5 * week + 8 * weekday
+            delay = week * 27 + weekday * 26
+            tiles.append((x, y, h, delay))
 
-    left = min(x for x, y, h in tiles) - 23
-    right = max(x for x, y, h in tiles) + 26
-    top = min(y - h for x, y, h in tiles) - 14
-    bottom = max(y for x, y, h in tiles) + 28
+    left = min(x for x, y, h, delay in tiles) - 23
+    right = max(x for x, y, h, delay in tiles) + 26
+    top = min(y - h for x, y, h, delay in tiles) - 14
+    bottom = max(y for x, y, h, delay in tiles) + 26
     width, height = right - left, bottom - top
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img">',
         '<title>Daily GitHub contributions over the past year</title>',
-        '<defs><linearGradient id="shade" x2="0%" y2="100%">'
-        '<stop stop-color="#081e12" stop-opacity="0"/>'
-        '<stop offset="1" stop-color="#041008" stop-opacity=".52"/></linearGradient>',
+        CALENDAR_DEFS,
         *shapes.values(),
         '</defs>',
     ]
-    # Paint from back to front so nearby columns occlude distant ones.
-    for x, y, h in sorted(tiles, key=lambda tile: tile[1]):
-        svg.append(f'<use xlink:href="#c{h}" x="{x}" y="{y-h}"/>')
+    # Paint from back to front, keeping every column anchored during the reveal.
+    for x, y, h, delay in sorted(tiles, key=lambda tile: tile[1]):
+        t = (h - 4) / 120
+        rgb = (16 + 178 * t**1.05, 62 + 193 * t**.61, 39 + 77 * t)
+        color = "#" + "".join(f"{round(c):02x}" for c in rgb)
+        svg.append(f'<g class="p" transform="translate({x} {y})">'
+                   f'<use xlink:href="#c{h}" y="-{h}" color="{color}" '
+                   f'style="--lift:{h-3}px;--t:{delay}ms"/></g>')
     return "\n".join([*svg, '</svg>', ''])
 
 
