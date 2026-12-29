@@ -507,18 +507,33 @@ def calendar_column(h):
     )
 
 
+# Rounded monoline glyphs, independent of the fonts installed on the viewer's system.
+DIGITS = {
+    "0": "M17 0Q32 0 32 17V31Q32 48 17 48Q2 48 2 31V17Q2 0 17 0Z",
+    "1": "M6 12L18 1Q21-1 21 3V48",
+    "2": "M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32",
+    "3": "M3 6Q8 0 18 0C35 0 38 22 17 23C40 22 37 48 17 48Q7 48 1 40",
+    "4": "M19 0L2 27Q-1 33 5 33H34M26 17V48",
+    "5": "M31 1H6L4 21C13 15 32 16 32 32C32 49 12 53 2 42",
+    "6": "M29 3C10-7 0 11 2 33C4 54 33 52 33 33C33 15 9 14 2 28",
+    "7": "M2 1H29Q35 1 31 8L10 48",
+    "8": "M17 23C-2 23-2 0 17 0C36 0 36 23 17 23C-5 23-5 48 17 48C39 48 39 23 17 23Z",
+    "9": "M5 45C24 55 34 37 32 15C30-6 1-4 1 15C1 33 25 34 32 20",
+}
+
+
 def year_title(year, right, top):
-    """Draw the date as extruded vector type in the empty corner of the calendar."""
-    depth = "".join(f'<use xlink:href="#date" x="{-i}" y="{i}" fill="#22542e"/>'
-                    for i in range(9, 0, -1))
+    digits = "".join(f'<path transform="translate({48*i} 0)" d="{DIGITS[d]}"/>'
+                     for i, d in enumerate(str(year)))
+    depth = "".join(f'<use xlink:href="#date" x="{-i*.55:.2f}" y="{i}" stroke="#{c}"/>'
+                    for i, c in zip(range(6, 0, -1), ("15422b", "1b552f", "276334", "327337", "468c45", "569f4c")))
     return (
-        '<defs><linearGradient id="mint" x2=".3" y2="1">'
-        '<stop stop-color="#d1ffa2"/><stop offset=".48" stop-color="#8ce46a"/>'
-        '<stop offset="1" stop-color="#4eaa4e"/></linearGradient>'
-        '<text id="date" font-family="Arial,Helvetica,sans-serif" font-size="76" '
-        f'font-weight="900" letter-spacing="-3" text-anchor="end">{year}</text></defs>'
-        f'<g transform="translate({right - 42} {top + 80}) skewY(-4)">'
-        f'{depth}<use xlink:href="#date" fill="url(#mint)" stroke="#b6ef8e" stroke-width=".6"/></g>'
+        '<defs><linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="54">'
+        '<stop stop-color="#d3ffaf"/><stop offset=".5" stop-color="#94e575"/>'
+        '<stop offset="1" stop-color="#63bf55"/></linearGradient>'
+        f'<g id="date" fill="none" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">{digits}</g></defs>'
+        f'<g transform="translate({right - 195} {top + 34}) scale(.83)">'
+        f'{depth}<use xlink:href="#date" stroke="url(#mint)"/></g>'
     )
 
 
@@ -545,7 +560,7 @@ def render_calendar(weeks, year):
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img">',
-        '<title>Daily GitHub contributions over the past year</title>',
+        '<title>Daily GitHub contributions</title>',
         CALENDAR_DEFS,
         *shapes.values(),
         '</defs>',
@@ -686,7 +701,7 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
-LAYOUT = "<!-- PROFILE_GALLERY_V3 -->"
+LAYOUT = "<!-- PROFILE_GALLERY_V4 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
@@ -773,6 +788,35 @@ def view_history(today):
     return '<br><img src="img/profile-week.svg" width="62%" alt="Approximate daily profile views over the last week">'
 
 
+def panel_svg(calendar, lines, year):
+    """Combine both charts into a single fixed-aspect frame. No external images."""
+    import xml.etree.ElementTree as ET
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    root = ET.fromstring(calendar)
+    bars = ET.fromstring(lines)
+    for chart, y, height in ((root, 0, 397), (bars, 399, 285)):
+        chart.attrib.update(x="23", y=str(y), width="950", height=str(height))
+    # Animate from the foot of each bar. Keep labels in their final positions.
+    for i, rect in enumerate(bars.findall("{*}rect")):
+        delay = 70 + (i % 12) * 36
+        rect.set("class", "bar")
+        rect.set("style", f"animation-delay:{delay}ms")
+    for label in bars.findall("{*}text"):
+        if label.get("font-size") == "8":
+            label.set("class", "amount")
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="996" height="690" viewBox="0 0 996 690">'
+        f'<title>{year} · Contributions and lines added</title>'
+        '<style>@media (prefers-reduced-motion:no-preference){'
+        '.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow .65s cubic-bezier(.2,.7,.3,1) backwards}'
+        '.amount{animation:appear .6s ease-out .37s backwards}'
+        '@keyframes grow{from{transform:scaleY(.04)}}'
+        '@keyframes appear{from{opacity:0;transform:translateY(5px)}}}</style>'
+        + ET.tostring(root, encoding="unicode") + ET.tostring(bars, encoding="unicode") + '</svg>\n'
+    )
+
+
 def update_readme(years, today):
     path = Path("README.md")
     content = path.read_text()
@@ -783,31 +827,23 @@ def update_readme(years, today):
     # Migrate the original two-image layout once.
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
-    # Native exclusive disclosures switch panels when a fragment is revealed.
-    panels = []
+    # Each full-width panel is a local fragment in a single non-wrapping row.
+    # No whitespace between images: even a space shifts the alignment on mobile.
+    panels = "".join(
+        f'<img id="activity-{year}" src="img/years/{year}-panel.svg" '
+        f'width="100%" alt="{year} contributions and lines added">'
+        for year in years
+    )
+    buttons = " ".join(
+        f'<a href="#activity-{year}"><img src="img/years/{year}-button.svg" '
+        f'alt="{year}" width="15%"></a>'
+        for year in sorted(years)
+    )
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
-    history = view_history(today)
-    for year in years:
-        calendar = "img/contributions-3d.svg" if year == today.year else f"img/years/{year}.svg"
-        lines = "img/daily_lines.svg" if year == today.year else f"img/years/{year}-lines.svg"
-        selected = " open" if year == today.year else ""
-        buttons = []
-        for key in sorted(years):
-            variant = "selected" if key == year else "button"
-            stop = today if key == today.year else datetime(key, 12, 31).date()
-            period = f"?tab=overview&amp;from={stop:%Y-%m}-01&amp;to={stop.isoformat()}"
-            buttons.append(f'<a href="https://github.com/{USER}{period}#user-content-activity-{key}">'
-                           f'<img src="img/years/{key}-{variant}.svg" alt="{key}" width="15%"></a>')
-        panels.extend([
-            f'<details name="annual-activity"{selected}>',
-            f'<summary><b>{year}</b></summary>',
-            f'<div id="activity-{year}" align="center">',
-            f'<img src="{calendar}" alt="3D GitHub contributions {year}" width="100%"><br>',
-            f'<img src="{lines}" alt="Lines added by month and last seven days of {year}" width="100%">',
-            '</div>', '<p align="center">', '<img src="img/views.svg" alt="Profile views" width="224">',
-            history, '</p>', '<p align="center">', ' '.join(buttons), '</p>', '</details>', ''
-        ])
-    gallery = "\n".join([START, LAYOUT, *panels, f'<img src="{counter}" width="1" height="1" alt="">', END])
+    gallery = "\n".join([START, LAYOUT, f'<pre>{panels}</pre>', '',
+                         '<p align="center"><img src="img/views.svg" alt="Profile views" width="224">',
+                         view_history(today), '</p>', '', f'<p align="center">{buttons}</p>',
+                         f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
 
@@ -839,6 +875,8 @@ def refresh_profile(stats, now):
                 print(f"::warning::Calendar unavailable for {year} ({type(exc).__name__})")
                 if not calendar.exists():
                     raise
+        panel = panel_svg(calendar.read_text(), lines.read_text(), year)
+        (GALLERY / f"{year}-panel.svg").write_text(panel)
     update_readme(years, today)
 
 
