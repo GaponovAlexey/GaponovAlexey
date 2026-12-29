@@ -701,7 +701,7 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
-LAYOUT = "<!-- PROFILE_GALLERY_V7 -->"
+LAYOUT = "<!-- PROFILE_GALLERY_V8 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
@@ -729,15 +729,18 @@ def sample_views(now):
 def view_history(today, latest):
     """Seven days ending today, in the same order as the activity chart."""
     samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
+    total = latest if latest is not None else max(samples.values(), default=None)
+    total_label = f"{total:,}" if total is not None else "–"
     out = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="450" height="46" viewBox="0 0 450 46">',
-        '<title>Profile views over the last seven days, including today so far</title>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="510" height="46" viewBox="0 0 510 46">',
+        '<title>Total profile views and daily counts for the last seven days</title>',
         '<style>text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#656d76}'
         '.count{font-size:14px;font-weight:600;fill:#237534}'
+        '.total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}'
         '@media(prefers-color-scheme:dark){text{fill:#9198a1}.count{fill:#7bc96f}}</style>',
         '<path d="M2 23Q12 10 22 23Q12 36 2 23Z" stroke="#56a64a" fill="none" stroke-width="1.6"/>',
         '<circle cx="12" cy="23" r="3.5" fill="#56a64a"/>',
-        '<text x="30" y="27">Views</text><g text-anchor="middle">',
+        f'<text x="31" y="29" class="count total">{total_label}</text><g text-anchor="middle">',
     ]
     for i in range(7):
         day = today - timedelta(days=6 - i)
@@ -746,7 +749,7 @@ def view_history(today, latest):
         # A missing snapshot cannot be interpreted as zero views.
         known = start is not None and end is not None and end >= start
         label = f"{end - start:,}" if known else "–"
-        x = 99 + 54 * i
+        x = 159 + 54 * i
         out.append(f'<text x="{x}" y="17" class="{"count" if known else "missing"}">{label}</text>'
                    f'<text x="{x}" y="37">{day:%a}</text>')
     Path("img/views.svg").write_text("\n".join(out + ["</g></svg>", ""]), encoding="utf-8")
@@ -781,12 +784,27 @@ def panel_svg(calendar, lines, year):
     )
 
 
+def year_label(year, selected):
+    # Transparent text only. Keep the same alignment in both GitHub themes.
+    light, dark = ("#247634", "#96e17a") if selected else ("#526174", "#a5b3c2")
+    weight = 700 if selected else 500
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="38" viewBox="0 0 116 38">'
+        f'<title>{year}</title><style>text{{fill:{light};font-variant-numeric:tabular-nums}}'
+        f'@media(prefers-color-scheme:dark){{text{{fill:{dark}}}}}</style>'
+        '<text x="58" y="27" text-anchor="middle" font-family="Inter,Segoe UI,Helvetica Neue,Arial,sans-serif" '
+        f'font-size="23" font-weight="{weight}" letter-spacing=".65">{year}</text></svg>\n'
+    )
+
+
 def year_chart(years, selected, prefix=""):
     # Keep the same panel dimensions and button positions on every year page.
     base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}"
-    links = " &emsp; ".join(
-        f'<a href="{base}/{year}.md#activity">{year}</a>' if year != selected
-        else f'<a href="{base}/{year}.md#activity"><strong>{year}</strong></a>'
+    width = min(15, 98 // len(years))
+    links = "".join(
+        f'<a href="{base}/{year}.md#activity">'
+        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg" '
+        f'width="{width}%" alt="{year}"></a>'
         for year in sorted(years)
     )
     return (
@@ -798,6 +816,10 @@ def year_chart(years, selected, prefix=""):
 
 def write_year_pages(years):
     for year in years:
+        for state in ("button", "selected"):
+            (GALLERY / f"{year}-{state}.svg").write_text(
+                year_label(year, state == "selected"), encoding="utf-8"
+            )
         page = (f'<a name="activity"></a>\n\n{year_chart(years, year)}\n\n'
                 f'[← Back to profile](https://github.com/{USER})\n')
         (GALLERY / f"{year}.md").write_text(page, encoding="utf-8")
@@ -817,7 +839,7 @@ def update_readme(years, today):
     chart = year_chart(years, today.year, "img/years/")
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
     gallery = "\n".join([START, LAYOUT, chart, '',
-                         '<img src="img/views.svg" width="450" alt="Daily profile views for the last seven days">',
+                         '<img src="img/views.svg" width="510" alt="Total profile views and daily counts for the last seven days">',
                          f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
@@ -832,7 +854,8 @@ def refresh_profile(stats, now):
     except Exception as exc:
         print(f"::warning::View sample unavailable ({type(exc).__name__})")
         latest = None
-    view_history(today, latest)
+    if latest is not None or not Path("img/views.svg").exists():
+        view_history(today, latest)
     rebuild = LAYOUT not in Path("README.md").read_text()
     for year in years:
         current = year == today.year
