@@ -700,6 +700,7 @@ def generate_svg(stats, today):
 VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
+LATEST_VIEW = Path("img/profile-views-latest.json")
 GALLERY = Path("img/years")
 LAYOUT = "<!-- PROFILE_GALLERY_V8 -->"
 START = "<!-- DAILY_LINES_START -->"
@@ -718,8 +719,10 @@ def sample_views(now):
     if not numbers:
         raise ValueError("Badge did not return a counter")
     total = int(numbers[-1])
-    if total < max(samples.values(), default=0):
+    previous = json.loads(LATEST_VIEW.read_text())["total"] if LATEST_VIEW.exists() else 0
+    if total < max(previous, max(samples.values(), default=0)):
         raise ValueError("Counter decreased")
+    LATEST_VIEW.write_text(json.dumps({"date": key, "total": total}) + "\n")
     print(f"Profile views: {total:,} on {key}")
     if key not in samples and now.hour < 6:
         samples[key] = total
@@ -728,32 +731,44 @@ def sample_views(now):
 
 
 def view_history(today, latest):
-    """Seven days ending today, in the same order as the activity chart."""
+    """Use the code chart's seven columns inside the same 996-unit frame."""
     samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
-    total = latest if latest is not None else max(samples.values(), default=None)
-    total_label = f"{total:,}" if total is not None else "–"
-    out = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="510" height="46" viewBox="0 0 510 46">',
-        '<title>Total profile views and daily counts for the last seven days</title>',
-        '<style>text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#656d76}'
-        '.count{font-size:14px;font-weight:600;fill:#237534}'
-        '.total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}'
-        '@media(prefers-color-scheme:dark){text{fill:#9198a1}.count{fill:#7bc96f}}</style>',
-        '<path d="M2 23Q12 10 22 23Q12 36 2 23Z" stroke="#56a64a" fill="none" stroke-width="1.6"/>',
-        '<circle cx="12" cy="23" r="3.5" fill="#56a64a"/>',
-        f'<text x="31" y="29" class="count total">{total_label}</text><g text-anchor="middle">',
-    ]
+    values = []
     for i in range(7):
         day = today - timedelta(days=6 - i)
         start = samples.get(day.isoformat())
         end = latest if day == today else samples.get((day + timedelta(days=1)).isoformat())
-        # A missing snapshot cannot be interpreted as zero views.
         known = start is not None and end is not None and end >= start
-        label = f"{end - start:,}" if known else "–"
-        x = 159 + 54 * i
-        out.append(f'<text x="{x}" y="17" class="{"count" if known else "missing"}">{label}</text>'
-                   f'<text x="{x}" y="37">{day:%a}</text>')
-    Path("img/views.svg").write_text("\n".join(out + ["</g></svg>", ""]), encoding="utf-8")
+        values.append((day, end - start if known else None))
+    peak = max(1, max(value or 0 for _, value in values))
+    total = latest if latest is not None else max(samples.values(), default=None)
+    label = f"{total:,}" if total is not None else "–"
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="996" height="145" viewBox="0 0 996 145">',
+        f'<title>{label} total profile views · Last seven days</title>',
+        '<style>.ink{fill:#08796e}.muted{fill:#596673}.bar{fill:#159687}'
+        '@media(prefers-color-scheme:dark){.ink{fill:#63dfc0}.muted{fill:#909eac}.bar{fill:#36bca0}}</style>',
+        '<svg x="23" width="950" height="145" viewBox="0 0 680 104" font-family="monospace">',
+        '<path d="M32 1H664" stroke="#768390" opacity=".23"/>',
+        '<path d="M32 17Q40 6 48 17Q40 28 32 17Z" stroke="#28af92" fill="none" stroke-width="1.4"/>',
+        '<circle cx="40" cy="17" r="2.6" class="ink"/>',
+        f'<text x="54" y="21" font-size="12" font-weight="700" class="ink">{label}</text>',
+        '<text x="664" y="20" text-anchor="end" font-size="9" class="muted">Profile views · 7 days</text>',
+        '<g text-anchor="middle" font-size="9">',
+    ]
+    for i, (day, value) in enumerate(values):
+        x = 32 + i * 91
+        h = max(2, round(40 * value / peak)) if value else 0
+        y = 78 - h
+        if h:
+            out.append(f'<rect x="{x}" y="{y}" width="83" height="{h}" rx="2" class="bar"/>')
+        else:
+            out.append(f'<path d="M{x} 77h83" stroke="#768390" stroke-width="2" opacity=".23"/>')
+        amount = f"{value:,}" if value is not None else "–"
+        color = "ink" if value is not None else "muted"
+        out.append(f'<text x="{x+41}" y="{y-4}" class="{color}">{amount}</text>'
+                   f'<text x="{x+41}" y="92" class="muted">{day:%a}</text>')
+    Path("img/views.svg").write_text("\n".join(out + ["</g></svg></svg>", ""]), encoding="utf-8")
 
 
 def panel_svg(calendar, lines, year):
@@ -798,7 +813,7 @@ def year_label(year, selected):
     )
 
 
-def year_chart(years, selected, prefix=""):
+def year_chart(years, selected, prefix="", views=""):
     # Keep the same panel dimensions and button positions on every year page.
     base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}"
     width = min(15, 98 // len(years))
@@ -811,7 +826,7 @@ def year_chart(years, selected, prefix=""):
     return (
         f'<p align="center"><img src="{prefix}{selected}-panel.svg" width="100%" '
         f'alt="{selected} contributions and lines added"></p>\n\n'
-        f'<p align="center">{links}</p>'
+        f'{views}<p align="center">{links}</p>'
     )
 
 
@@ -837,13 +852,13 @@ def update_readme(years, today):
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
     write_year_pages(years)
-    chart = year_chart(years, today.year, "img/years/")
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
     views_version = hashlib.sha256(Path("img/views.svg").read_text(encoding="utf-8").encode()).hexdigest()[:12]
-    gallery = "\n".join([START, LAYOUT, chart, '',
-                         f'<p align="center"><img src="img/views.svg?v={views_version}" width="510" '
-                         'alt="Total profile views and daily counts for the last seven days">'
-                         f'<img src="{counter}" width="1" height="1" alt=""></p>', END])
+    views = (f'<p align="center"><img src="img/views.svg?v={views_version}" width="100%" '
+             'alt="Total profile views and daily counts for the last seven days"></p>\n\n')
+    chart = year_chart(years, today.year, "img/years/", views)
+    gallery = "\n".join([START, LAYOUT, chart,
+                         f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
 
