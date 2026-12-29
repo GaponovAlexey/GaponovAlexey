@@ -106,8 +106,8 @@
 <path id="b124" d="M-11.4 7L0 2 14.9 5.2V129.2Q14.9 129.8 13.6 130.5L5.9 135.2q-1.8 1.2-4.4.4L-10 132.1q-1.4-.4-1.4-1Z"/><g id="c124"><use xlink:href="#b124" fill="currentColor"/><use xlink:href="#b124" fill="url(#side)"/><use xlink:href="#b124" fill="url(#shade)"/><use xlink:href="#cap"/></g>
 <path id="b85" d="M-11.4 7L0 2 14.9 5.2V90.2Q14.9 90.8 13.6 91.5L5.9 96.2q-1.8 1.2-4.4.4L-10 93.1q-1.4-.4-1.4-1Z"/><g id="c85"><use xlink:href="#b85" fill="currentColor"/><use xlink:href="#b85" fill="url(#side)"/><use xlink:href="#b85" fill="url(#shade)"/><use xlink:href="#cap"/></g>
 <path id="b122" d="M-11.4 7L0 2 14.9 5.2V127.2Q14.9 127.8 13.6 128.5L5.9 133.2q-1.8 1.2-4.4.4L-10 130.1q-1.4-.4-1.4-1Z"/><g id="c122"><use xlink:href="#b122" fill="currentColor"/><use xlink:href="#b122" fill="url(#side)"/><use xlink:href="#b122" fill="url(#shade)"/><use xlink:href="#cap"/></g>
-<path id="b63" d="M-11.4 7L0 2 14.9 5.2V68.2Q14.9 68.8 13.6 69.5L5.9 74.2q-1.8 1.2-4.4.4L-10 71.1q-1.4-.4-1.4-1Z"/><g id="c63"><use xlink:href="#b63" fill="currentColor"/><use xlink:href="#b63" fill="url(#side)"/><use xlink:href="#b63" fill="url(#shade)"/><use xlink:href="#cap"/></g>
 </defs>
+<defs><linearGradient id="mint" x2=".3" y2="1"><stop stop-color="#d1ffa2"/><stop offset=".48" stop-color="#8ce46a"/><stop offset="1" stop-color="#4eaa4e"/></linearGradient><text id="date" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="900" letter-spacing="-3" text-anchor="end">2026</text></defs><g transform="translate(816 25) skewY(-4)"><use xlink:href="#date" x="-9" y="9" fill="#22542e"/><use xlink:href="#date" x="-8" y="8" fill="#22542e"/><use xlink:href="#date" x="-7" y="7" fill="#22542e"/><use xlink:href="#date" x="-6" y="6" fill="#22542e"/><use xlink:href="#date" x="-5" y="5" fill="#22542e"/><use xlink:href="#date" x="-4" y="4" fill="#22542e"/><use xlink:href="#date" x="-3" y="3" fill="#22542e"/><use xlink:href="#date" x="-2" y="2" fill="#22542e"/><use xlink:href="#date" x="-1" y="1" fill="#22542e"/><use xlink:href="#date" fill="url(#mint)" stroke="#b6ef8e" stroke-width=".6"/></g>
 <g class="p" transform="translate(16 5)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:27ms"/></g>
 <g class="p" transform="translate(32 10)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:54ms"/></g>
 <g class="p" transform="translate(4 13)"><use xlink:href="#c46" y="-46" color="#4ba442" style="--lift:43px;--t:53ms"/></g>
@@ -456,7 +456,7 @@
 <g class="p" transform="translate(648 273)"><use xlink:href="#c84" y="-84" color="#84d55a" style="--lift:81px;--t:1371ms"/></g>
 <g class="p" transform="translate(764 274)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1428ms"/></g>
 <g class="p" transform="translate(692 275)"><use xlink:href="#c91" y="-91" color="#8fdd5f" style="--lift:88px;--t:1399ms"/></g>
-<g class="p" transform="translate(808 276)"><use xlink:href="#c63" y="-63" color="#64bb4d" style="--lift:60px;--t:1456ms"/></g>
+<g class="p" transform="translate(808 276)"><use xlink:href="#c64" y="-64" color="#66bc4e" style="--lift:61px;--t:1456ms"/></g>
 <g class="p" transform="translate(736 277)"><use xlink:href="#c56" y="-56" color="#5ab248" style="--lift:53px;--t:1427ms"/></g>
 <g class="p" transform="translate(664 278)"><use xlink:href="#c51" y="-51" color="#53ab45" style="--lift:48px;--t:1398ms"/></g>
 <g class="p" transform="translate(780 279)"><use xlink:href="#c74" y="-74" color="#75c954" style="--lift:71px;--t:1455ms"/></g>
