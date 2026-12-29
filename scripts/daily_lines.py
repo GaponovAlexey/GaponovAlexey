@@ -701,7 +701,7 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
-LAYOUT = "<!-- PROFILE_GALLERY_V5 -->"
+LAYOUT = "<!-- PROFILE_GALLERY_V6 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
@@ -817,6 +817,30 @@ def panel_svg(calendar, lines, year):
     )
 
 
+def year_chart(years, selected, prefix=""):
+    # Keep the same panel dimensions and button positions on every year page.
+    base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}"
+    width = min(15, 94 // len(years))
+    buttons = " ".join(
+        f'<a href="{base}/{year}.md#activity">'
+        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg" '
+        f'alt="{year}" width="{width}%"></a>'
+        for year in sorted(years)
+    )
+    return (
+        f'<p align="center"><img src="{prefix}{selected}-panel.svg" width="100%" '
+        f'alt="{selected} contributions and lines added"></p>\n\n'
+        f'<p align="center">{buttons}</p>'
+    )
+
+
+def write_year_pages(years):
+    for year in years:
+        page = (f'<a name="activity"></a>\n\n{year_chart(years, year)}\n\n'
+                f'[← Back to profile](https://github.com/{USER})\n')
+        (GALLERY / f"{year}.md").write_text(page, encoding="utf-8")
+
+
 def update_readme(years, today):
     path = Path("README.md")
     content = path.read_text()
@@ -827,28 +851,12 @@ def update_readme(years, today):
     # Migrate the original two-image layout once.
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
-    # Include the 16px GitHub gutter on both sides of the anchor. An exact
-    # viewport-width target prevents a left/right shift when reversing direction.
-    (GALLERY / "space.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1"/>\n'
-    )
-    gutter = '<img src="img/years/space.svg" width="16" height="1" align="top" alt="">'
-    # Align the anchor baseline to the top, and keep whitespace out of the strip.
-    panels = "".join(
-        f'<span id="activity-{year}">{gutter}'
-        f'<img src="img/years/{year}-panel.svg" align="top" width="100%" '
-        f'alt="{year} contributions and lines added">{gutter}</span>'
-        for year in years
-    )
-    buttons = " ".join(
-        f'<a href="#activity-{year}"><img src="img/years/{year}-button.svg" '
-        f'alt="{year}" width="15%"></a>'
-        for year in sorted(years)
-    )
+    write_year_pages(years)
+    chart = year_chart(years, today.year, "img/years/")
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
-    gallery = "\n".join([START, LAYOUT, f'<pre>{panels}</pre>', '',
+    gallery = "\n".join([START, LAYOUT, chart, '',
                          '<p align="center"><img src="img/views.svg" alt="Profile views" width="224">',
-                         view_history(today), '</p>', '', f'<p align="center">{buttons}</p>',
+                         view_history(today), '</p>',
                          f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
