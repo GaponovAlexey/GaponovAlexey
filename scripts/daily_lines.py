@@ -419,11 +419,11 @@ def print_report(scan):
 # ───────────────────────────── SVG / README ─────────────────────────────
 
 CALENDAR_QUERY = """
-query Calendar($login: String!) {
+query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
-        weeks { contributionDays { weekday contributionCount } }
+        weeks { contributionDays { date weekday contributionCount } }
       }
     }
   }
@@ -431,8 +431,10 @@ query Calendar($login: String!) {
 """
 
 
-def fetch_weeks(login, token):
-    body = json.dumps({"query": CALENDAR_QUERY, "variables": {"login": login}}).encode()
+def fetch_weeks(login, token, year):
+    body = json.dumps({"query": CALENDAR_QUERY, "variables": {
+        "login": login, "from": f"{year}-01-01T00:00:00Z", "to": f"{year}-12-31T23:59:59Z"
+    }}).encode()
     request = urllib.request.Request("https://api.github.com/graphql", data=body, headers={
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -444,7 +446,11 @@ def fetch_weeks(login, token):
         raise ValueError("GitHub could not return the full calendar")
     collection = result["data"]["user"]["contributionsCollection"]
     weeks = [w["contributionDays"] for w in collection["contributionCalendar"]["weeks"]]
-    if not 365 <= sum(map(len, weeks)) <= 371:
+    cutoff = min(datetime.now(TZ).date(), datetime(year, 12, 31).date())
+    start = datetime(year, 1, 1).date()
+    weeks = [[d for d in week if start.isoformat() <= d["date"] <= cutoff.isoformat()] for week in weeks]
+    weeks = [week for week in weeks if week]
+    if not weeks or sum(map(len, weeks)) < (cutoff - start).days:
         raise ValueError("Incomplete contribution calendar")
     return weeks
 
@@ -540,19 +546,7 @@ def render_calendar(weeks):
     return "\n".join([*svg, '</svg>', ''])
 
 
-def update_calendar(login, token):
-    svg = render_calendar(fetch_weeks(login, token))
-    target = Path("img/contributions-3d.svg")
-    temporary = target.with_suffix(".tmp")
-    try:
-        temporary.write_text(svg, encoding="utf-8")
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-
-def generate_svg(stats):
-    today    = datetime.now(TZ).date()
+def generate_svg(stats, today):
     cur_year = today.year
 
     # monthly (current year)
@@ -561,13 +555,13 @@ def generate_svg(stats):
         if date_str.startswith(str(cur_year)):
             monthly[date_str[:7]] += val
 
-    # last 7 days
+    # Last seven days ending at the selected date.
     week = []
     for d in range(6, -1, -1):
         dt  = today - timedelta(days=d)
         ds  = dt.strftime("%Y-%m-%d")
         lbl = dt.strftime("%a")
-        week.append((lbl, stats.get(ds, 0)))
+        week.append((lbl, stats.get(ds, 0) if dt.year == cur_year else 0))
 
     W       = 680
     PAD_L   = 32
@@ -671,22 +665,137 @@ def generate_svg(stats):
     return "\n".join(out)
 
 
-def update_readme():
-    path = "README.md"
-    if not os.path.exists(path):
+# One profile counter, independent of the selected contribution year.
+VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
+            "&label=Profile+views&color=338644&style=for-the-badge")
+HISTORY = Path("img/profile-views.json")
+GALLERY = Path("img/years")
+START = "<!-- DAILY_LINES_START -->"
+END = "<!-- DAILY_LINES_END -->"
+
+
+def year_button(year, values):
+    """Miniature monthly bars use the same added-line totals as the full chart."""
+    high = max(1, max(values))
+    bars = []
+    for i, count in enumerate(values):
+        h = 2 + round(18 * sqrt(count / high))
+        color = "#9be976" if count == high else "#54b85c" if count else "#274331"
+        bars.append(f'<rect x="{14 + 4*i}" y="{32-h}" width="2.8" height="{h}" rx="1.2" fill="{color}"/>')
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 44" width="128" height="44">'
+        f'<title>Show {year}</title>'
+        '<defs><linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#14291e"/>'
+        '<stop offset="1" stop-color="#101a17"/></linearGradient></defs>'
+        '<rect x=".8" y=".8" width="126.4" height="42.4" rx="11" fill="url(#bg)" stroke="#376347" stroke-width="1.4"/>'
+        + "".join(bars) +
+        '<text x="91" y="28.5" font-family="Arial,sans-serif" font-size="18" font-weight="bold" '
+        f'fill="#dcf8dc" text-anchor="middle">{year}</text></svg>\n'
+    )
+
+
+def sample_views(now):
+    # Read the public badge directly. Never send credentials to the badge service.
+    import xml.etree.ElementTree as ET
+    samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
+    key = now.date().isoformat()
+    if key in samples or now.hour >= 6:
         return
-    with open(path) as f:
-        content = f.read()
-    s = "<!-- DAILY_LINES_START -->"
-    e = "<!-- DAILY_LINES_END -->"
-    img = '<img src="img/daily_lines.svg" alt="Daily Lines Added" width="100%">'
-    block = f"{s}\n{img}\n{e}"
-    if s in content:
-        content = re.sub(f"{re.escape(s)}.*?{re.escape(e)}", block, content, flags=re.DOTALL)
-    else:
-        content += f"\n\n{block}\n"
-    with open(path, "w") as f:
-        f.write(content)
+    with urllib.request.urlopen(VIEW_URL, timeout=12) as response:
+        badge = ET.fromstring(response.read(65536))
+    numbers = [s.strip().replace(",", "") for s in badge.itertext()
+               if re.fullmatch(r"[0-9][0-9,]*", s.strip())]
+    if not numbers:
+        raise ValueError("Badge did not return a counter")
+    total = int(numbers[-1])
+    if total < max(samples.values(), default=0):
+        raise ValueError("Counter decreased")
+    samples[key] = total
+    HISTORY.write_text(json.dumps(samples, indent=2, sort_keys=True) + "\n")
+
+
+def view_history(today):
+    # Only use differences between adjacent daily samples. Missing days are unknown.
+    if not HISTORY.exists():
+        return ""
+    samples = json.loads(HISTORY.read_text())
+    values = []
+    for days_ago in range(7, 0, -1):
+        day = today - timedelta(days=days_ago)
+        a = samples.get(day.isoformat())
+        b = samples.get((day + timedelta(days=1)).isoformat())
+        values.append((day, None if a is None or b is None else b - a))
+    if all(v is None for _, v in values):
+        return ""
+    peak = max(1, max(v or 0 for _, v in values))
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="490" height="80" viewBox="0 0 490 80">',
+           '<title>Approximate daily profile views from local morning snapshots</title>',
+           '<g text-anchor="middle" font-family="Arial,sans-serif" font-size="12">']
+    for i, (day, value) in enumerate(values):
+        x = i * 70 + 35
+        h = max(2, round((value or 0) * 36 / peak))
+        label = "–" if value is None else str(value)
+        fill = "#67bf54" if value else "#35483d"
+        out += [f'<rect x="{x-26}" y="{54-h}" width="52" height="{h}" rx="3" fill="{fill}"/>',
+                f'<text x="{x}" y="{50-h}" fill="#54a64d">{label}</text>',
+                f'<text x="{x}" y="71" fill="#808f9e">{day:%b %d}</text>']
+    Path("img/profile-week.svg").write_text("\n".join(out + ["</g></svg>", ""]))
+    return '<br><img src="img/profile-week.svg" width="62%" alt="Approximate daily profile views over the last week">'
+
+
+def update_readme(years, today):
+    from html import escape
+    path = Path("README.md")
+    content = path.read_text()
+    if content.count(START) != 1 or content.count(END) != 1:
+        raise ValueError("Missing profile chart markers")
+    before, rest = content.split(START)
+    after = rest.split(END)[1]
+    # Migrate the original two-image layout once.
+    before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
+    after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
+    # Keep a full panel per year in GitHub's horizontally scrollable Markdown table.
+    pad = "\u00a0" * 89
+    panels, links = [], []
+    for year in years:
+        calendar = "img/contributions-3d.svg" if year == today.year else f"img/years/{year}.svg"
+        lines = "img/daily_lines.svg" if year == today.year else f"img/years/{year}-lines.svg"
+        panels.append(f'<td id="activity-{year}" align="center">{pad}<b>{year}</b>{pad}<br>'
+                      f'<img src="{calendar}" alt="3D GitHub contributions {year}" width="100%"><br>'
+                      f'<img src="{lines}" alt="Lines added by month and last seven days of {year}" width="100%"></td>')
+        links.append(f'<a href="https://github.com/{USER}#user-content-activity-{year}">'
+                     f'<img src="img/years/{year}-button.svg" alt="{year}" width="15%"></a>')
+    gallery = "\n".join([START, "<table><tr>", *panels, "</tr></table>", "",
+                         '<p align="center">', f'<img src="{escape(VIEW_URL)}" alt="Profile views">',
+                         view_history(today), "</p>", "", '<p align="center">', " ".join(links), "</p>", END])
+    path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
+
+
+def refresh_profile(stats, now):
+    today = now.date()
+    GALLERY.mkdir(exist_ok=True)
+    years = sorted({int(day[:4]) for day in stats if day[:4].isdigit() and day <= today.isoformat()}
+                   | {today.year}, reverse=True)
+    try:
+        sample_views(now)
+    except Exception as exc:
+        print(f"::warning::View sample unavailable ({type(exc).__name__})")
+    for year in years:
+        current = year == today.year
+        anchor = today if current else datetime(year, 12, 31).date()
+        lines = Path("img/daily_lines.svg") if current else GALLERY / f"{year}-lines.svg"
+        calendar = Path("img/contributions-3d.svg") if current else GALLERY / f"{year}.svg"
+        monthly = [sum(v for k, v in stats.items() if k.startswith(f"{year}-{m:02d}-")) for m in range(1, 13)]
+        (GALLERY / f"{year}-button.svg").write_text(year_button(year, monthly))
+        lines.write_text(generate_svg(stats, anchor))
+        if current or FULL or not calendar.exists():
+            try:
+                calendar.write_text(render_calendar(fetch_weeks(USER, TOKEN, year)))
+            except Exception as exc:
+                print(f"::warning::Calendar unavailable for {year} ({type(exc).__name__})")
+                if not calendar.exists():
+                    raise
+    update_readme(years, today)
 
 
 # ─────────────────────────────────── main ───────────────────────────────────
@@ -699,6 +808,12 @@ def main():
     print(f"Daily lines for {USER}, now {now.strftime('%Y-%m-%d %H:%M %Z')}, mode: {mode}")
     print(f"Rules: authors={sorted(COUNT_AUTHORS)} kinds={sorted(COUNT_KINDS)} "
           f"deletions={COUNT_DELETIONS} skip_root={SKIP_ROOT_COMMITS}")
+
+    # Bootstrap a new gallery from the existing cache on the first manual run.
+    if (os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and not full
+            and not GALLERY.exists() and Path(CACHE_PATH).exists()):
+        refresh_profile(json.loads(Path(CACHE_PATH).read_text()), now)
+        return
 
     if FULL:
         start = "2000-01-01"
@@ -761,14 +876,7 @@ def main():
         years[key[:4]] += v
     print("Years:", ", ".join(f"{y}={v:,}" for y, v in sorted(years.items())))
 
-    with open("img/daily_lines.svg", "w") as f:
-        f.write(generate_svg(stats))
-    update_readme()
-    try:
-        update_calendar(USER, TOKEN)
-    except Exception as exc:
-        # A transient calendar failure must not block the existing line charts.
-        print(f"::warning::Keeping the previous 3D calendar ({type(exc).__name__})")
+    refresh_profile(stats, now)
     print("Done!")
 
 
