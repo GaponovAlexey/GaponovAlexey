@@ -670,6 +670,7 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
+LAYOUT = "<!-- PROFILE_GALLERY_V2 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
@@ -755,17 +756,17 @@ def update_readme(years, today):
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
     # Keep a full panel per year in GitHub's horizontally scrollable Markdown table.
-    pad = "\u00a0" * 89
+    pad = "\u00a0" * 103
     panels, links = [], []
     for year in years:
         calendar = "img/contributions-3d.svg" if year == today.year else f"img/years/{year}.svg"
         lines = "img/daily_lines.svg" if year == today.year else f"img/years/{year}-lines.svg"
-        panels.append(f'<td id="activity-{year}" align="center">{pad}<b>{year}</b>{pad}<br>'
+        panels.append(f'<td id="activity-{year}" align="center">{pad}<b>{year}</b>{pad[:-1]}<br>'
                       f'<img src="{calendar}" alt="3D GitHub contributions {year}" width="100%"><br>'
                       f'<img src="{lines}" alt="Lines added by month and last seven days of {year}" width="100%"></td>')
         links.append(f'<a href="https://github.com/{USER}#user-content-activity-{year}">'
                      f'<img src="img/years/{year}-button.svg" alt="{year}" width="15%"></a>')
-    gallery = "\n".join([START, "<table><tr>", *panels, "</tr></table>", "",
+    gallery = "\n".join([START, LAYOUT, "<table><tr>", *panels, "</tr></table>", "",
                          '<p align="center">', f'<img src="{escape(VIEW_URL)}" alt="Profile views">',
                          view_history(today), "</p>", "", '<p align="center">', " ".join(links), "</p>", END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
@@ -809,9 +810,9 @@ def main():
     print(f"Rules: authors={sorted(COUNT_AUTHORS)} kinds={sorted(COUNT_KINDS)} "
           f"deletions={COUNT_DELETIONS} skip_root={SKIP_ROOT_COMMITS}")
 
-    # Bootstrap a new gallery from the existing cache on the first manual run.
+    # Use cached totals for the first manual build of a new gallery layout.
     if (os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and not full
-            and not GALLERY.exists() and Path(CACHE_PATH).exists()):
+            and Path(CACHE_PATH).exists() and LAYOUT not in Path("README.md").read_text()):
         refresh_profile(json.loads(Path(CACHE_PATH).read_text()), now)
         return
 
