@@ -42,6 +42,8 @@ import subprocess
 import urllib.request
 import urllib.error
 from datetime import datetime, timedelta
+from math import sqrt
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from collections import defaultdict, Counter
 
@@ -416,6 +418,101 @@ def print_report(scan):
 
 # ───────────────────────────── SVG / README ─────────────────────────────
 
+CALENDAR_QUERY = """
+query Calendar($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      contributionCalendar {
+        weeks { contributionDays { weekday contributionCount } }
+      }
+    }
+  }
+}
+"""
+
+
+def fetch_weeks(login, token):
+    body = json.dumps({"query": CALENDAR_QUERY, "variables": {"login": login}}).encode()
+    request = urllib.request.Request("https://api.github.com/graphql", data=body, headers={
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "User-Agent": "github-profile-calendar",
+    })
+    with urllib.request.urlopen(request, timeout=25) as response:
+        result = json.load(response)
+    if result.get("errors"):
+        raise ValueError("GitHub could not return the full calendar")
+    collection = result["data"]["user"]["contributionsCollection"]
+    weeks = [w["contributionDays"] for w in collection["contributionCalendar"]["weeks"]]
+    if not 365 <= sum(map(len, weeks)) <= 371:
+        raise ValueError("Incomplete contribution calendar")
+    return weeks
+
+
+def calendar_column(height, intensity):
+    # Left and right faces have different lighting, with softer light near the base.
+    rgb = (33 + 162 * intensity, 68 + 187 * intensity**0.72, 35 + 115 * intensity)
+
+    def color(factor):
+        return "#" + "".join(f"{round(c * factor):02x}" for c in rgb)
+
+    h = height
+    return (
+        f'<g id="c{h}">'
+        f'<path fill="{color(0.58)}" d="M-12.5 7.7l15.4 5.8v{h}l-15.4-5.8Z"/>'
+        f'<path fill="{color(0.83)}" d="M2.9 13.5l12.5-7.7v{h}l-12.5 7.7Z"/>'
+        f'<path fill="url(#shade)" d="M-12.5 7.7l15.4 5.8 12.5-7.7v{h}l-12.5 7.7-15.4-5.8Z"/>'
+        f'<path fill="{color(1)}" d="M0 0l15.4 5.8-12.5 7.7-15.4-5.8Z"/>'
+        '</g>'
+    )
+
+
+def render_calendar(weeks):
+    peak = max(1, max(day["contributionCount"] for week in weeks for day in week))
+    tiles = []
+    shapes = {}
+    for week, days in enumerate(weeks):
+        for day in days:
+            weekday = day["weekday"]
+            # Square-root scaling keeps quieter weeks legible alongside large peaks.
+            h = 4 + round(128 * sqrt(day["contributionCount"] / peak))
+            if h not in shapes:
+                shapes[h] = calendar_column(h, (h - 4) / 128)
+            x, y = 16 * week - 13 * weekday, 6 * week + 8 * weekday
+            tiles.append((x, y, h))
+
+    left = min(x for x, y, h in tiles) - 23
+    right = max(x for x, y, h in tiles) + 26
+    top = min(y - h for x, y, h in tiles) - 14
+    bottom = max(y for x, y, h in tiles) + 28
+    width, height = right - left, bottom - top
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img">',
+        '<title>Daily GitHub contributions over the past year</title>',
+        '<defs><linearGradient id="shade" x2="0%" y2="100%">'
+        '<stop stop-color="#081e12" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#041008" stop-opacity=".52"/></linearGradient>',
+        *shapes.values(),
+        '</defs>',
+    ]
+    # Paint from back to front so nearby columns occlude distant ones.
+    for x, y, h in sorted(tiles, key=lambda tile: tile[1]):
+        svg.append(f'<use xlink:href="#c{h}" x="{x}" y="{y-h}"/>')
+    return "\n".join([*svg, '</svg>', ''])
+
+
+def update_calendar(login, token):
+    svg = render_calendar(fetch_weeks(login, token))
+    target = Path("img/contributions-3d.svg")
+    temporary = target.with_suffix(".tmp")
+    try:
+        temporary.write_text(svg, encoding="utf-8")
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def generate_svg(stats):
     today    = datetime.now(TZ).date()
     cur_year = today.year
@@ -629,6 +726,11 @@ def main():
     with open("img/daily_lines.svg", "w") as f:
         f.write(generate_svg(stats))
     update_readme()
+    try:
+        update_calendar(USER, TOKEN)
+    except Exception as exc:
+        # A transient calendar failure must not block the existing line charts.
+        print(f"::warning::Keeping the previous 3D calendar ({type(exc).__name__})")
     print("Done!")
 
 
