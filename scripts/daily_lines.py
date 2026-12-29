@@ -814,16 +814,11 @@ def year_label(year, selected):
 
 
 def year_chart(years, selected, *, profile=False, views=""):
-    # Only the profile leaves the current document. The archive uses local anchors.
     prefix = "img/years/" if profile else ""
-    base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}"
-
-    def target(year):
-        return f"{base}/{year}.md#activity" if profile else f"#activity-{year}"
-
+    base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}/" if profile else ""
     width = min(15, 98 // len(years))
     links = "".join(
-        f'<a href="{target(year)}">'
+        f'<a href="{base}{year}.md{"#activity" if profile else ""}">'
         f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg?v=8" '
         f'width="{width}%" alt="{year}"></a>'
         for year in sorted(years)
@@ -837,28 +832,19 @@ def year_chart(years, selected, *, profile=False, views=""):
 
 def write_year_pages(years):
     ordered = sorted(years)
-    sections = {}
     for year in ordered:
         for state in ("button", "selected"):
             (GALLERY / f"{year}-{state}.svg").write_text(
                 year_label(year, state == "selected"), encoding="utf-8"
             )
-        sections[year] = (f'<a name="activity-{year}"></a>\n\n'
-                          f'{year_chart(ordered, year)}')
-
-    # Keep existing YYYY.md#activity bookmarks. Request the same image URLs near
-    # the entry point even when the host defers offscreen images.
-    for entry in ordered:
+        # Request other images at thumbnail size without stacking full charts.
         preload = "".join(
-            f'<img src="{year}-panel.svg" width="1" height="1" alt="">'
-            for year in ordered if year != entry
+            f'<img src="{other}-panel.svg" width="1" height="1" alt="">'
+            for other in ordered if other != year
         )
-        blocks = []
-        for year in ordered:
-            alias = f'<a name="activity"></a>{preload}' if year == entry else ""
-            blocks.append(alias + sections[year])
-        blocks.append(f'[← Back to profile](https://github.com/{USER})')
-        (GALLERY / f"{entry}.md").write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+        page = (f'<a name="activity"></a>\n\n{year_chart(ordered, year)}\n\n'
+                f'[← Back to profile](https://github.com/{USER}){preload}\n')
+        (GALLERY / f"{year}.md").write_text(page, encoding="utf-8")
 
 
 def update_readme(years, today):
