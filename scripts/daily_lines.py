@@ -422,6 +422,7 @@ CALENDAR_QUERY = """
 query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
+      totalCommitContributions
       contributionCalendar {
         weeks { contributionDays { date weekday contributionCount } }
       }
@@ -452,7 +453,7 @@ def fetch_weeks(login, token, year):
     weeks = [week for week in weeks if week]
     if not weeks or sum(map(len, weeks)) < (cutoff - start).days:
         raise ValueError("Incomplete contribution calendar")
-    return weeks
+    return weeks, collection["totalCommitContributions"]
 
 
 # Reuse the same beveled cap and trim the moving columns at their fixed bases.
@@ -537,7 +538,7 @@ def year_title(year, right, top):
     )
 
 
-def render_calendar(weeks, year):
+def render_calendar(weeks, year, commits):
     peak = max(1, max(day["contributionCount"] for week in weeks for day in week))
     tiles = []
     shapes = {}
@@ -559,7 +560,8 @@ def render_calendar(weeks, year):
     width, height = right - left, bottom - top
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-        f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img">',
+        f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img" '
+        f'data-year="{year}" data-commits="{commits}">',
         '<title>Daily GitHub contributions</title>',
         CALENDAR_DEFS,
         *shapes.values(),
@@ -730,45 +732,34 @@ def sample_views(now):
     return total
 
 
-def view_history(today, latest):
-    """Use the code chart's seven columns inside the same 996-unit frame."""
+def profile_overlay(commits, year):
+    """Use only confirmed counter samples, including the current partial day."""
+    latest = json.loads(LATEST_VIEW.read_text()) if LATEST_VIEW.exists() else {}
     samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
-    values = []
-    for i in range(7):
-        day = today - timedelta(days=6 - i)
-        start = samples.get(day.isoformat())
-        end = latest if day == today else samples.get((day + timedelta(days=1)).isoformat())
-        known = start is not None and end is not None and end >= start
-        values.append((day, end - start if known else None))
-    peak = max(1, max(value or 0 for _, value in values))
-    total = latest if latest is not None else max(samples.values(), default=None)
-    label = f"{total:,}" if total is not None else "–"
-    out = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="996" height="145" viewBox="0 0 996 145">',
-        f'<title>{label} total profile views · Last seven days</title>',
-        '<style>.ink{fill:#08796e}.muted{fill:#596673}.bar{fill:#159687}'
-        '@media(prefers-color-scheme:dark){.ink{fill:#63dfc0}.muted{fill:#909eac}.bar{fill:#36bca0}}</style>',
-        '<svg x="23" width="950" height="145" viewBox="0 0 680 104" font-family="monospace">',
-        '<path d="M32 1H664" stroke="#768390" opacity=".23"/>',
-        '<path d="M32 17Q40 6 48 17Q40 28 32 17Z" stroke="#28af92" fill="none" stroke-width="1.4"/>',
-        '<circle cx="40" cy="17" r="2.6" class="ink"/>',
-        f'<text x="54" y="21" font-size="12" font-weight="700" class="ink">{label}</text>',
-        '<text x="664" y="20" text-anchor="end" font-size="9" class="muted">Profile views · 7 days</text>',
-        '<g text-anchor="middle" font-size="9">',
-    ]
-    for i, (day, value) in enumerate(values):
-        x = 32 + i * 91
-        h = max(2, round(40 * value / peak)) if value else 0
-        y = 78 - h
-        if h:
-            out.append(f'<rect x="{x}" y="{y}" width="83" height="{h}" rx="2" class="bar"/>')
-        else:
-            out.append(f'<path d="M{x} 77h83" stroke="#768390" stroke-width="2" opacity=".23"/>')
-        amount = f"{value:,}" if value is not None else "–"
-        color = "ink" if value is not None else "muted"
-        out.append(f'<text x="{x+41}" y="{y-4}" class="{color}">{amount}</text>'
-                   f'<text x="{x+41}" y="92" class="muted">{day:%a}</text>')
-    Path("img/views.svg").write_text("\n".join(out + ["</g></svg></svg>", ""]), encoding="utf-8")
+    total = latest.get("total")
+    delta = ""
+    if total is not None:
+        end = datetime.fromisoformat(latest["date"]).date()
+        start = (end - timedelta(days=6)).isoformat()
+        baseline = min((key for key in samples if start <= key <= latest["date"]), default=None)
+        if baseline and samples[baseline] <= total:
+            growth = total - samples[baseline]
+            delta = f' (week new +{growth:,})'.replace(",", ".")
+    count = f"{total:,}".replace(",", ".") if total is not None else "–"
+    return (
+        '<g transform="translate(68 305)" font-family="Segoe UI,Helvetica Neue,Arial,sans-serif" '
+        'font-size="17" font-weight="500">'
+        '<style>.metric{fill:#237534}.caption{fill:#576574}'
+        '@media(prefers-color-scheme:dark){.metric{fill:#a0df83}.caption{fill:#a0acba}}</style>'
+        '<g fill="none" stroke="#62b54c" stroke-width="2" stroke-linecap="round">'
+        '<path d="M1 0H7M17 0H23"/><circle cx="12" cy="0" r="5"/>'
+        '<path d="M1 33Q12 18 23 33Q12 48 1 33Z"/></g>'
+        '<circle cx="12" cy="33" r="3.5" fill="#62b54c"/>'
+        f'<text x="34" y="6" class="metric" font-weight="700">{commits}'
+        f'<tspan class="caption" font-weight="500"> commits in {year}</tspan></text>'
+        f'<text x="34" y="39" class="metric" font-weight="700">{count}'
+        f'<tspan class="caption" font-weight="500">{delta}</tspan></text></g>'
+    )
 
 
 def panel_svg(calendar, lines, year, *, profile=False):
@@ -778,6 +769,10 @@ def panel_svg(calendar, lines, year, *, profile=False):
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     root = ET.fromstring(calendar)
     bars = ET.fromstring(lines)
+    overlay = ""
+    if profile:
+        commits = root.get("data-commits", "–") if root.get("data-year") == str(year) else "–"
+        overlay = profile_overlay(commits, year)
     if not profile:
         # The horizontal separator marks the end of the monthly chart.
         divider = bars.find("{*}line")
@@ -806,7 +801,7 @@ def panel_svg(calendar, lines, year, *, profile=False):
         '.amount{animation:appear .6s ease-out .37s backwards}'
         '@keyframes grow{from{transform:scaleY(.04)}}'
         '@keyframes appear{from{opacity:0;transform:translateY(5px)}}}</style>'
-        + ET.tostring(root, encoding="unicode") + ET.tostring(bars, encoding="unicode") + '</svg>\n'
+        + ET.tostring(root, encoding="unicode") + overlay + ET.tostring(bars, encoding="unicode") + '</svg>\n'
     )
 
 
@@ -823,9 +818,12 @@ def year_label(year, selected):
     )
 
 
-def year_chart(years, selected, *, profile=False, views=""):
+def year_chart(years, selected, *, profile=False):
     prefix = "img/years/" if profile else ""
     panel = "img/profile-panel.svg" if profile else f"{selected}-panel.svg"
+    if profile:
+        version = hashlib.sha256(Path(panel).read_text(encoding="utf-8").encode()).hexdigest()[:12]
+        panel += f"?v={version}"
     base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}/" if profile else ""
     width = min(15, 98 // len(years))
     links = "".join(
@@ -837,7 +835,7 @@ def year_chart(years, selected, *, profile=False, views=""):
     return (
         f'<p align="center"><img src="{panel}" width="100%" '
         f'alt="{selected} contributions and lines added"></p>\n\n'
-        f'{views}<p align="center">{links}</p>'
+        f'<p align="center">{links}</p>'
     )
 
 
@@ -870,10 +868,7 @@ def update_readme(years, today):
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
     write_year_pages(years)
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
-    views_version = hashlib.sha256(Path("img/views.svg").read_text(encoding="utf-8").encode()).hexdigest()[:12]
-    views = (f'<p align="center"><img src="img/views.svg?v={views_version}" width="100%" '
-             'alt="Total profile views and daily counts for the last seven days"></p>\n\n')
-    chart = year_chart(years, today.year, profile=True, views=views)
+    chart = year_chart(years, today.year, profile=True)
     gallery = "\n".join([START, LAYOUT, chart,
                          f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
@@ -885,7 +880,7 @@ def refresh_profile(stats, now):
     years = sorted({int(day[:4]) for day in stats if day[:4].isdigit() and day <= today.isoformat()}
                    | {today.year}, reverse=True)
     try:
-        latest = sample_views(now)
+        sample_views(now)
     except Exception as exc:
         # Keep the public log specific without printing request URLs or headers.
         reason = type(exc).__name__
@@ -894,9 +889,6 @@ def refresh_profile(stats, now):
         elif isinstance(exc, urllib.error.URLError):
             reason = type(exc.reason).__name__
         print(f"::warning::Profile views unchanged ({reason})")
-        latest = None
-    if latest is not None or not Path("img/views.svg").exists():
-        view_history(today, latest)
     rebuild = LAYOUT not in Path("README.md").read_text()
     for year in years:
         current = year == today.year
@@ -906,7 +898,8 @@ def refresh_profile(stats, now):
         lines.write_text(generate_svg(stats, anchor))
         if current or FULL or rebuild or not calendar.exists():
             try:
-                calendar.write_text(render_calendar(fetch_weeks(USER, TOKEN, year), year))
+                weeks, commits = fetch_weeks(USER, TOKEN, year)
+                calendar.write_text(render_calendar(weeks, year, commits))
             except Exception as exc:
                 print(f"::warning::Calendar unavailable for {year} ({type(exc).__name__})")
                 if not calendar.exists():
