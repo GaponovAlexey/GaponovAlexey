@@ -3,7 +3,7 @@ Real commit activity ↓
 
 <!-- DAILY_LINES_START -->
 <!-- PROFILE_GALLERY_V8 -->
-<p align="center"><img src="img/years/2026-panel.svg" width="100%" alt="2026 contributions and lines added"></p>
+<p align="center"><img src="img/profile-panel.svg" width="100%" alt="2026 contributions and lines added"></p>
 
 <p align="center"><img src="img/views.svg?v=26f65534fb80" width="100%" alt="Total profile views and daily counts for the last seven days"></p>
 

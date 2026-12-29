@@ -771,14 +771,24 @@ def view_history(today, latest):
     Path("img/views.svg").write_text("\n".join(out + ["</g></svg></svg>", ""]), encoding="utf-8")
 
 
-def panel_svg(calendar, lines, year):
+def panel_svg(calendar, lines, year, *, profile=False):
     """Combine both charts into a single fixed-aspect frame. No external images."""
     import xml.etree.ElementTree as ET
     ET.register_namespace("", "http://www.w3.org/2000/svg")
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     root = ET.fromstring(calendar)
     bars = ET.fromstring(lines)
-    for chart, y, height in ((root, 0, 397), (bars, 399, 285)):
+    if not profile:
+        # The horizontal separator marks the end of the monthly chart.
+        divider = bars.find("{*}line")
+        if divider is None:
+            raise ValueError("Missing monthly chart separator")
+        for node in list(bars)[list(bars).index(divider):]:
+            bars.remove(node)
+        bars.set("viewBox", f'0 0 680 {divider.get("y1")}')
+    bar_height = round(950 * float(bars.get("viewBox").split()[3]) / 680)
+    panel_height = 405 + bar_height
+    for chart, y, height in ((root, 0, 397), (bars, 399, bar_height)):
         chart.attrib.update(x="23", y=str(y), width="950", height=str(height))
     # Animate from the foot of each bar. Keep labels in their final positions.
     for i, rect in enumerate(bars.findall("{*}rect")):
@@ -789,7 +799,7 @@ def panel_svg(calendar, lines, year):
         if label.get("font-size") == "8":
             label.set("class", "amount")
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="996" height="690" viewBox="0 0 996 690">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="996" height="{panel_height}" viewBox="0 0 996 {panel_height}">'
         f'<title>{year} · Contributions and lines added</title>'
         '<style>@media (prefers-reduced-motion:no-preference){'
         '.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow .65s cubic-bezier(.2,.7,.3,1) backwards}'
@@ -815,6 +825,7 @@ def year_label(year, selected):
 
 def year_chart(years, selected, *, profile=False, views=""):
     prefix = "img/years/" if profile else ""
+    panel = "img/profile-panel.svg" if profile else f"{selected}-panel.svg"
     base = f"https://github.com/{USER}/{USER}/blob/main/{GALLERY.as_posix()}/" if profile else ""
     width = min(15, 98 // len(years))
     links = "".join(
@@ -824,7 +835,7 @@ def year_chart(years, selected, *, profile=False, views=""):
         for year in sorted(years)
     )
     return (
-        f'<p align="center"><img src="{prefix}{selected}-panel.svg" width="100%" '
+        f'<p align="center"><img src="{panel}" width="100%" '
         f'alt="{selected} contributions and lines added"></p>\n\n'
         f'{views}<p align="center">{links}</p>'
     )
@@ -902,6 +913,10 @@ def refresh_profile(stats, now):
                     raise
         panel = panel_svg(calendar.read_text(), lines.read_text(), year)
         (GALLERY / f"{year}-panel.svg").write_text(panel)
+        if current:
+            Path("img/profile-panel.svg").write_text(
+                panel_svg(calendar.read_text(), lines.read_text(), year, profile=True)
+            )
     update_readme(years, today)
 
 
