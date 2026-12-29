@@ -419,11 +419,13 @@ def print_report(scan):
 # ───────────────────────────── SVG / README ─────────────────────────────
 
 CALENDAR_QUERY = """
-query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
+query Calendar($login: String!, $from: DateTime!, $to: DateTime!, $prs: String!) {
+  search(query: $prs, type: ISSUE, first: 1) { issueCount }
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       contributionCalendar {
+        totalContributions
         weeks { contributionDays { date weekday contributionCount } }
       }
     }
@@ -434,6 +436,7 @@ query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
 
 def fetch_weeks(login, token, year):
     body = json.dumps({"query": CALENDAR_QUERY, "variables": {
+        "prs": f"is:pr author:{login} created:{year}-01-01..{year}-12-31",
         "login": login, "from": f"{year}-01-01T00:00:00Z", "to": f"{year}-12-31T23:59:59Z"
     }}).encode()
     request = urllib.request.Request("https://api.github.com/graphql", data=body, headers={
@@ -453,7 +456,8 @@ def fetch_weeks(login, token, year):
     weeks = [week for week in weeks if week]
     if not weeks or sum(map(len, weeks)) < (cutoff - start).days:
         raise ValueError("Incomplete contribution calendar")
-    return weeks, collection["totalCommitContributions"]
+    return (weeks, collection["totalCommitContributions"],
+            collection["contributionCalendar"]["totalContributions"], result["data"]["search"]["issueCount"])
 
 
 # Reuse the same beveled cap and trim the moving columns at their fixed bases.
@@ -538,7 +542,7 @@ def year_title(year, right, top):
     )
 
 
-def render_calendar(weeks, year, commits):
+def render_calendar(weeks, year, commits, contributions, pulls):
     peak = max(1, max(day["contributionCount"] for week in weeks for day in week))
     tiles = []
     shapes = {}
@@ -561,7 +565,7 @@ def render_calendar(weeks, year, commits):
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'viewBox="{left} {top} {width} {height}" width="{width}" height="{height}" role="img" '
-        f'data-year="{year}" data-commits="{commits}">',
+        f'data-year="{year}" data-commits="{commits}" data-contributions="{contributions}" data-pulls="{pulls}">',
         '<title>Daily GitHub contributions</title>',
         CALENDAR_DEFS,
         *shapes.values(),
@@ -732,7 +736,7 @@ def sample_views(now):
     return total
 
 
-def profile_overlay(commits, year):
+def profile_overlay(calendar, year):
     """Use only confirmed counter samples, including the current partial day."""
     latest = json.loads(LATEST_VIEW.read_text()) if LATEST_VIEW.exists() else {}
     samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
@@ -746,16 +750,29 @@ def profile_overlay(commits, year):
             growth = total - samples[baseline]
             delta = f' (week new +{growth:,})'.replace(",", ".")
     count = f"{total:,}".replace(",", ".") if total is not None else "–"
+    def metric(name):
+        raw = calendar.get(f"data-{name}", "")
+        if calendar.get("data-year") != str(year) or not raw.isdigit():
+            return "–"
+        return f"{int(raw):,}".replace(",", ".")
+
     return (
-        '<g transform="translate(68 305)" font-family="Segoe UI,Helvetica Neue,Arial,sans-serif" '
+        '<g transform="translate(68 322)" font-family="Segoe UI,Helvetica Neue,Arial,sans-serif" '
         'font-size="17" font-weight="500">'
         '<style>.metric{fill:#237534}.caption{fill:#576574}'
         '@media(prefers-color-scheme:dark){.metric{fill:#a0df83}.caption{fill:#a0acba}}</style>'
         '<g fill="none" stroke="#62b54c" stroke-width="2" stroke-linecap="round">'
+        '<path d="M4 -58v-5M12 -58v-15M20 -58v-10" stroke-width="4"/>'
+        '<g transform="translate(0 -33)"><circle cx="5" cy="-7" r="3"/><circle cx="5" cy="7" r="3"/>'
+        '<circle cx="19" cy="7" r="3"/><path d="M5 -4V4M19 4V-3Q19 -7 15 -7H11M14 -10L11 -7L14 -4"/></g>'
         '<path d="M1 0H7M17 0H23"/><circle cx="12" cy="0" r="5"/>'
         '<path d="M1 33Q12 18 23 33Q12 48 1 33Z"/></g>'
         '<circle cx="12" cy="33" r="3.5" fill="#62b54c"/>'
-        f'<text x="34" y="6" class="metric" font-weight="700">{commits}'
+        f'<text x="34" y="-60" class="metric" font-weight="700">{metric("contributions")}'
+        f'<tspan class="caption" font-weight="500"> contributions in {year}</tspan></text>'
+        f'<text x="34" y="-27" class="metric" font-weight="700">{metric("pulls")}'
+        f'<tspan class="caption" font-weight="500"> pull requests in {year}</tspan></text>'
+        f'<text x="34" y="6" class="metric" font-weight="700">{metric("commits")}'
         f'<tspan class="caption" font-weight="500"> commits in {year}</tspan></text>'
         f'<text x="34" y="39" class="metric" font-weight="700">{count}'
         f'<tspan class="caption" font-weight="500">{delta}</tspan></text></g>'
@@ -771,8 +788,7 @@ def panel_svg(calendar, lines, year, *, profile=False):
     bars = ET.fromstring(lines)
     overlay = ""
     if profile:
-        commits = root.get("data-commits", "–") if root.get("data-year") == str(year) else "–"
-        overlay = profile_overlay(commits, year)
+        overlay = profile_overlay(root, year)
     if not profile:
         # The horizontal separator marks the end of the monthly chart.
         divider = bars.find("{*}line")
@@ -782,7 +798,7 @@ def panel_svg(calendar, lines, year, *, profile=False):
             bars.remove(node)
         bars.set("viewBox", f'0 0 680 {divider.get("y1")}')
     bar_height = round(950 * float(bars.get("viewBox").split()[3]) / 680)
-    panel_height = 405 + bar_height
+    panel_height = 399 + bar_height - (10 if profile else 7)
     for chart, y, height in ((root, 0, 397), (bars, 399, bar_height)):
         chart.attrib.update(x="23", y=str(y), width="950", height=str(height))
     # Animate from the foot of each bar. Keep labels in their final positions.
@@ -810,7 +826,7 @@ def year_label(year, selected):
     light, dark = ("#247634", "#96e17a") if selected else ("#526174", "#a5b3c2")
     weight = 700 if selected else 500
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="38" viewBox="0 0 116 38">'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="26" viewBox="0 6 116 26">'
         f'<title>{year}</title><style>text{{fill:{light};font-variant-numeric:tabular-nums}}'
         f'@media(prefers-color-scheme:dark){{text{{fill:{dark}}}}}</style>'
         '<text x="58" y="27" text-anchor="middle" font-family="Inter,Segoe UI,Helvetica Neue,Arial,sans-serif" '
@@ -818,7 +834,7 @@ def year_label(year, selected):
     )
 
 
-def year_chart(years, selected, *, profile=False):
+def year_chart(years, selected, *, profile=False, counter=""):
     prefix = "img/years/" if profile else ""
     panel = "img/profile-panel.svg" if profile else f"{selected}-panel.svg"
     if profile:
@@ -828,14 +844,14 @@ def year_chart(years, selected, *, profile=False):
     width = min(15, 98 // len(years))
     links = "".join(
         f'<a href="{base}{year}.md{"#activity" if profile else ""}">'
-        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg?v=8" '
+        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg?v=9" '
         f'width="{width}%" alt="{year}"></a>'
         for year in sorted(years)
     )
     return (
         f'<p align="center"><img src="{panel}" width="100%" '
-        f'alt="{selected} contributions and lines added"></p>\n\n'
-        f'<p align="center">{links}</p>'
+        f'alt="{selected} contributions and lines added"><br>'
+        f'{links}{counter}</p>'
     )
 
 
@@ -868,9 +884,9 @@ def update_readme(years, today):
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
     write_year_pages(years)
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
-    chart = year_chart(years, today.year, profile=True)
-    gallery = "\n".join([START, LAYOUT, chart,
-                         f'<img src="{counter}" width="1" height="1" alt="">', END])
+    pixel = f'<img src="{counter}" width="1" height="1" alt="">'
+    chart = year_chart(years, today.year, profile=True, counter=pixel)
+    gallery = "\n".join([START, LAYOUT, chart, END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
 
@@ -898,8 +914,8 @@ def refresh_profile(stats, now):
         lines.write_text(generate_svg(stats, anchor))
         if current or FULL or rebuild or not calendar.exists():
             try:
-                weeks, commits = fetch_weeks(USER, TOKEN, year)
-                calendar.write_text(render_calendar(weeks, year, commits))
+                weeks, commits, contributions, pulls = fetch_weeks(USER, TOKEN, year)
+                calendar.write_text(render_calendar(weeks, year, commits, contributions, pulls))
             except Exception as exc:
                 print(f"::warning::Calendar unavailable for {year} ({type(exc).__name__})")
                 if not calendar.exists():
