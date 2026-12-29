@@ -456,7 +456,7 @@
 <g class="p" transform="translate(648 273)"><use xlink:href="#c84" y="-84" color="#84d55a" style="--lift:81px;--t:1371ms" /></g>
 <g class="p" transform="translate(764 274)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1428ms" /></g>
 <g class="p" transform="translate(692 275)"><use xlink:href="#c91" y="-91" color="#8fdd5f" style="--lift:88px;--t:1399ms" /></g>
-<g class="p" transform="translate(808 276)"><use xlink:href="#c69" y="-69" color="#6ec351" style="--lift:66px;--t:1456ms" /></g>
+<g class="p" transform="translate(808 276)"><use xlink:href="#c93" y="-93" color="#92df60" style="--lift:90px;--t:1456ms" /></g>
 <g class="p" transform="translate(736 277)"><use xlink:href="#c56" y="-56" color="#5ab248" style="--lift:53px;--t:1427ms" /></g>
 <g class="p" transform="translate(664 278)"><use xlink:href="#c51" y="-51" color="#53ab45" style="--lift:48px;--t:1398ms" /></g>
 <g class="p" transform="translate(780 279)"><use xlink:href="#c74" y="-74" color="#75c954" style="--lift:71px;--t:1455ms" /></g>
@@ -487,8 +487,8 @@
 <rect x="244" y="83" width="47" height="3" rx="2" fill="#1a7f37" opacity="1" class="bar" style="animation-delay:214ms" />
 <text x="267" y="80" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle" class="amount">79k</text>
 <text x="267" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">May</text>
-<rect x="297" y="77" width="47" height="9" rx="2" fill="#1a7f37" opacity="1" class="bar" style="animation-delay:250ms" />
-<text x="320" y="74" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle" class="amount">229k</text>
+<rect x="297" y="78" width="47" height="8" rx="2" fill="#1a7f37" opacity="1" class="bar" style="animation-delay:250ms" />
+<text x="320" y="75" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle" class="amount">229k</text>
 <text x="320" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Jun</text>
 <rect x="350" y="72" width="47" height="14" rx="2" fill="#238636" opacity="1" class="bar" style="animation-delay:286ms" />
 <text x="373" y="69" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle" class="amount">360k</text>
@@ -502,11 +502,11 @@
 <rect x="509" y="79" width="47" height="7" rx="2" fill="#1a7f37" opacity="1" class="bar" style="animation-delay:394ms" />
 <text x="532" y="76" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle" class="amount">190k</text>
 <text x="532" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Oct</text>
-<rect x="562" y="50" width="47" height="36" rx="2" fill="#238636" opacity="1" class="bar" style="animation-delay:430ms" />
-<text x="585" y="47" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle" class="amount">924k</text>
+<rect x="562" y="51" width="47" height="35" rx="2" fill="#238636" opacity="1" class="bar" style="animation-delay:430ms" />
+<text x="585" y="48" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle" class="amount">924k</text>
 <text x="585" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Nov</text>
 <rect x="615" y="16" width="47" height="70" rx="2" fill="#3fb950" opacity="1" class="bar" style="animation-delay:466ms" />
-<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle" class="amount">1773k</text>
+<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle" class="amount">1798k</text>
 <text x="638" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Dec</text>
 <line x1="32" y1="114" x2="664" y2="114" stroke="#21262d" stroke-width="1" opacity="0.6" />
 <rect x="32" y="159" width="83" height="15" rx="2" fill="#238636" class="bar" style="animation-delay:70ms" />
@@ -527,6 +527,7 @@
 <rect x="487" y="149" width="83" height="25" rx="2" fill="#238636" class="bar" style="animation-delay:250ms" />
 <text x="528" y="146" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle" class="amount">134,672</text>
 <text x="528" y="188" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Mon</text>
-<rect x="578" y="172" width="83" height="2" rx="2" fill="#1c2128" class="bar" style="animation-delay:286ms" />
+<rect x="578" y="170" width="83" height="4" rx="2" fill="#1a7f37" class="bar" style="animation-delay:286ms" />
+<text x="619" y="167" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle" class="amount">25,273</text>
 <text x="619" y="188" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Tue</text>
 </svg></svg>

@@ -3,12 +3,12 @@
 <style>text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#656d76}.count{font-size:14px;font-weight:600;fill:#237534}.total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}@media(prefers-color-scheme:dark){text{fill:#9198a1}.count{fill:#7bc96f}}</style>
 <path d="M2 23Q12 10 22 23Q12 36 2 23Z" stroke="#56a64a" fill="none" stroke-width="1.6"/>
 <circle cx="12" cy="23" r="3.5" fill="#56a64a"/>
-<text x="31" y="29" class="count total">18,006</text><g text-anchor="middle">
+<text x="31" y="29" class="count total">18,010</text><g text-anchor="middle">
 <text x="159" y="17" class="missing">–</text><text x="159" y="37">Wed</text>
 <text x="213" y="17" class="missing">–</text><text x="213" y="37">Thu</text>
 <text x="267" y="17" class="missing">–</text><text x="267" y="37">Fri</text>
 <text x="321" y="17" class="missing">–</text><text x="321" y="37">Sat</text>
 <text x="375" y="17" class="missing">–</text><text x="375" y="37">Sun</text>
 <text x="429" y="17" class="missing">–</text><text x="429" y="37">Mon</text>
-<text x="483" y="17" class="count">30</text><text x="483" y="37">Tue</text>
+<text x="483" y="17" class="count">34</text><text x="483" y="37">Tue</text>
 </g></svg>
