@@ -720,6 +720,7 @@ def sample_views(now):
     total = int(numbers[-1])
     if total < max(samples.values(), default=0):
         raise ValueError("Counter decreased")
+    print(f"Profile views: {total:,} on {key}")
     if key not in samples and now.hour < 6:
         samples[key] = total
         HISTORY.write_text(json.dumps(samples, indent=2, sort_keys=True) + "\n")
@@ -803,7 +804,7 @@ def year_chart(years, selected, prefix=""):
     width = min(15, 98 // len(years))
     links = "".join(
         f'<a href="{base}/{year}.md#activity">'
-        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg" '
+        f'<img src="{prefix}{year}-{"selected" if year == selected else "button"}.svg?v=8" '
         f'width="{width}%" alt="{year}"></a>'
         for year in sorted(years)
     )
@@ -838,9 +839,11 @@ def update_readme(years, today):
     write_year_pages(years)
     chart = year_chart(years, today.year, "img/years/")
     counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
+    views_version = hashlib.sha256(Path("img/views.svg").read_text(encoding="utf-8").encode()).hexdigest()[:12]
     gallery = "\n".join([START, LAYOUT, chart, '',
-                         '<img src="img/views.svg" width="510" alt="Total profile views and daily counts for the last seven days">',
-                         f'<img src="{counter}" width="1" height="1" alt="">', END])
+                         f'<p align="center"><img src="img/views.svg?v={views_version}" width="510" '
+                         'alt="Total profile views and daily counts for the last seven days">'
+                         f'<img src="{counter}" width="1" height="1" alt=""></p>', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
 
@@ -852,7 +855,13 @@ def refresh_profile(stats, now):
     try:
         latest = sample_views(now)
     except Exception as exc:
-        print(f"::warning::View sample unavailable ({type(exc).__name__})")
+        # Keep the public log specific without printing request URLs or headers.
+        reason = type(exc).__name__
+        if isinstance(exc, urllib.error.HTTPError):
+            reason = f"HTTP {exc.code}"
+        elif isinstance(exc, urllib.error.URLError):
+            reason = type(exc.reason).__name__
+        print(f"::warning::Profile views unchanged ({reason})")
         latest = None
     if latest is not None or not Path("img/views.svg").exists():
         view_history(today, latest)
