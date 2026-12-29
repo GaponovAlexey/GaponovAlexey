@@ -507,7 +507,22 @@ def calendar_column(h):
     )
 
 
-def render_calendar(weeks):
+def year_title(year, right, top):
+    """Draw the date as extruded vector type in the empty corner of the calendar."""
+    depth = "".join(f'<use xlink:href="#date" x="{-i}" y="{i}" fill="#22542e"/>'
+                    for i in range(9, 0, -1))
+    return (
+        '<defs><linearGradient id="mint" x2=".3" y2="1">'
+        '<stop stop-color="#d1ffa2"/><stop offset=".48" stop-color="#8ce46a"/>'
+        '<stop offset="1" stop-color="#4eaa4e"/></linearGradient>'
+        '<text id="date" font-family="Arial,Helvetica,sans-serif" font-size="76" '
+        f'font-weight="900" letter-spacing="-3" text-anchor="end">{year}</text></defs>'
+        f'<g transform="translate({right - 42} {top + 80}) skewY(-4)">'
+        f'{depth}<use xlink:href="#date" fill="url(#mint)" stroke="#b6ef8e" stroke-width=".6"/></g>'
+    )
+
+
+def render_calendar(weeks, year):
     peak = max(1, max(day["contributionCount"] for week in weeks for day in week))
     tiles = []
     shapes = {}
@@ -534,6 +549,7 @@ def render_calendar(weeks):
         CALENDAR_DEFS,
         *shapes.values(),
         '</defs>',
+        year_title(year, right, top),
     ]
     # Paint from back to front, keeping every column anchored during the reveal.
     for x, y, h, delay in sorted(tiles, key=lambda tile: tile[1]):
@@ -670,28 +686,40 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
-LAYOUT = "<!-- PROFILE_GALLERY_V2 -->"
+LAYOUT = "<!-- PROFILE_GALLERY_V3 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
 
-def year_button(year, values):
-    """Miniature monthly bars use the same added-line totals as the full chart."""
-    high = max(1, max(values))
-    bars = []
-    for i, count in enumerate(values):
-        h = 2 + round(18 * sqrt(count / high))
-        color = "#9be976" if count == high else "#54b85c" if count else "#274331"
-        bars.append(f'<rect x="{14 + 4*i}" y="{32-h}" width="2.8" height="{h}" rx="1.2" fill="{color}"/>')
+def year_button(year, active=False):
+    top, bottom, ink = (("#aff483", "#67bc54", "#102813") if active else
+                        ("#1a3023", "#102017", "#b6d9b9"))
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 44" width="128" height="44">'
-        f'<title>Show {year}</title>'
-        '<defs><linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#14291e"/>'
-        '<stop offset="1" stop-color="#101a17"/></linearGradient></defs>'
-        '<rect x=".8" y=".8" width="126.4" height="42.4" rx="11" fill="url(#bg)" stroke="#376347" stroke-width="1.4"/>'
-        + "".join(bars) +
-        '<text x="91" y="28.5" font-family="Arial,sans-serif" font-size="18" font-weight="bold" '
-        f'fill="#dcf8dc" text-anchor="middle">{year}</text></svg>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="43" viewBox="0 0 128 43">'
+        f'<title>{year}</title><defs><linearGradient id="fill" x2="0" y2="1">'
+        f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient></defs>'
+        '<rect x="2" y="1" width="124" height="41" rx="13" fill="url(#fill)"/>'
+        '<text x="64" y="28" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" '
+        f'letter-spacing=".7" text-anchor="middle" fill="{ink}">{year}</text></svg>\n'
+    )
+
+
+def views_badge(total):
+    """Display the latest public count without fabricating daily data."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="48" viewBox="0 0 280 48">'
+        f'<title>{total:,} profile views</title>'
+        '<defs><linearGradient id="panel" x2="1" y2=".3"><stop stop-color="#10251b"/>'
+        '<stop offset="1" stop-color="#172e1e"/></linearGradient>'
+        '<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#ceffa8"/>'
+        '<stop offset="1" stop-color="#77d563"/></linearGradient></defs>'
+        '<rect width="280" height="48" rx="16" fill="url(#panel)"/>'
+        '<path d="M17 24Q29 7 41 24Q29 41 17 24Z" stroke="#8ade76" fill="none" stroke-width="2"/>'
+        '<circle cx="29" cy="24" r="4.3" fill="url(#ink)"/>'
+        '<g font-family="Arial,Helvetica,sans-serif"><text x="52" y="29.5" fill="#cae6cc" '
+        'font-size="16" font-weight="500">Profile views</text>'
+        '<text x="260" y="32" font-size="23" font-weight="700" fill="url(#ink)" '
+        f'text-anchor="end">{total:,}</text></g></svg>\n'
     )
 
 
@@ -700,8 +728,6 @@ def sample_views(now):
     import xml.etree.ElementTree as ET
     samples = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}
     key = now.date().isoformat()
-    if key in samples or now.hour >= 6:
-        return
     with urllib.request.urlopen(VIEW_URL, timeout=12) as response:
         badge = ET.fromstring(response.read(65536))
     numbers = [s.strip().replace(",", "") for s in badge.itertext()
@@ -711,6 +737,9 @@ def sample_views(now):
     total = int(numbers[-1])
     if total < max(samples.values(), default=0):
         raise ValueError("Counter decreased")
+    Path("img/views.svg").write_text(views_badge(total))
+    if key in samples or now.hour >= 6:
+        return
     samples[key] = total
     HISTORY.write_text(json.dumps(samples, indent=2, sort_keys=True) + "\n")
 
@@ -745,7 +774,6 @@ def view_history(today):
 
 
 def update_readme(years, today):
-    from html import escape
     path = Path("README.md")
     content = path.read_text()
     if content.count(START) != 1 or content.count(END) != 1:
@@ -755,20 +783,31 @@ def update_readme(years, today):
     # Migrate the original two-image layout once.
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
-    # Keep a full panel per year in GitHub's horizontally scrollable Markdown table.
-    pad = "\u00a0" * 103
-    panels, links = [], []
+    # Native exclusive disclosures switch panels when a fragment is revealed.
+    panels = []
+    counter = f"https://komarev.com/ghpvc/?username={USER}&amp;style=pixel"
+    history = view_history(today)
     for year in years:
         calendar = "img/contributions-3d.svg" if year == today.year else f"img/years/{year}.svg"
         lines = "img/daily_lines.svg" if year == today.year else f"img/years/{year}-lines.svg"
-        panels.append(f'<td id="activity-{year}" align="center">{pad}<b>{year}</b>{pad[:-1]}<br>'
-                      f'<img src="{calendar}" alt="3D GitHub contributions {year}" width="100%"><br>'
-                      f'<img src="{lines}" alt="Lines added by month and last seven days of {year}" width="100%"></td>')
-        links.append(f'<a href="https://github.com/{USER}#user-content-activity-{year}">'
-                     f'<img src="img/years/{year}-button.svg" alt="{year}" width="15%"></a>')
-    gallery = "\n".join([START, LAYOUT, "<table><tr>", *panels, "</tr></table>", "",
-                         '<p align="center">', f'<img src="{escape(VIEW_URL)}" alt="Profile views">',
-                         view_history(today), "</p>", "", '<p align="center">', " ".join(links), "</p>", END])
+        selected = " open" if year == today.year else ""
+        buttons = []
+        for key in sorted(years):
+            variant = "selected" if key == year else "button"
+            stop = today if key == today.year else datetime(key, 12, 31).date()
+            period = f"?tab=overview&amp;from={stop:%Y-%m}-01&amp;to={stop.isoformat()}"
+            buttons.append(f'<a href="https://github.com/{USER}{period}#user-content-activity-{key}">'
+                           f'<img src="img/years/{key}-{variant}.svg" alt="{key}" width="15%"></a>')
+        panels.extend([
+            f'<details name="annual-activity"{selected}>',
+            f'<summary><b>{year}</b></summary>',
+            f'<div id="activity-{year}" align="center">',
+            f'<img src="{calendar}" alt="3D GitHub contributions {year}" width="100%"><br>',
+            f'<img src="{lines}" alt="Lines added by month and last seven days of {year}" width="100%">',
+            '</div>', '<p align="center">', '<img src="img/views.svg" alt="Profile views" width="224">',
+            history, '</p>', '<p align="center">', ' '.join(buttons), '</p>', '</details>', ''
+        ])
+    gallery = "\n".join([START, LAYOUT, *panels, f'<img src="{counter}" width="1" height="1" alt="">', END])
     path.write_text((before + gallery + "\n\n" + after).rstrip() + "\n")
 
 
@@ -781,17 +820,21 @@ def refresh_profile(stats, now):
         sample_views(now)
     except Exception as exc:
         print(f"::warning::View sample unavailable ({type(exc).__name__})")
+    if not Path("img/views.svg").exists():
+        samples = json.loads(HISTORY.read_text())
+        Path("img/views.svg").write_text(views_badge(max(samples.values())))
+    rebuild = LAYOUT not in Path("README.md").read_text()
     for year in years:
         current = year == today.year
         anchor = today if current else datetime(year, 12, 31).date()
         lines = Path("img/daily_lines.svg") if current else GALLERY / f"{year}-lines.svg"
         calendar = Path("img/contributions-3d.svg") if current else GALLERY / f"{year}.svg"
-        monthly = [sum(v for k, v in stats.items() if k.startswith(f"{year}-{m:02d}-")) for m in range(1, 13)]
-        (GALLERY / f"{year}-button.svg").write_text(year_button(year, monthly))
+        (GALLERY / f"{year}-button.svg").write_text(year_button(year))
+        (GALLERY / f"{year}-selected.svg").write_text(year_button(year, True))
         lines.write_text(generate_svg(stats, anchor))
-        if current or FULL or not calendar.exists():
+        if current or FULL or rebuild or not calendar.exists():
             try:
-                calendar.write_text(render_calendar(fetch_weeks(USER, TOKEN, year)))
+                calendar.write_text(render_calendar(fetch_weeks(USER, TOKEN, year), year))
             except Exception as exc:
                 print(f"::warning::Calendar unavailable for {year} ({type(exc).__name__})")
                 if not calendar.exists():
