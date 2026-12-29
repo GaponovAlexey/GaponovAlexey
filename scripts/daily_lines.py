@@ -701,7 +701,7 @@ VIEW_URL = ("https://komarev.com/ghpvc/?username=" + USER +
             "&label=Profile+views&color=338644&style=for-the-badge")
 HISTORY = Path("img/profile-views.json")
 GALLERY = Path("img/years")
-LAYOUT = "<!-- PROFILE_GALLERY_V4 -->"
+LAYOUT = "<!-- PROFILE_GALLERY_V5 -->"
 START = "<!-- DAILY_LINES_START -->"
 END = "<!-- DAILY_LINES_END -->"
 
@@ -827,11 +827,17 @@ def update_readme(years, today):
     # Migrate the original two-image layout once.
     before = before.removesuffix('<img src="img/contributions-3d.svg" alt="3D GitHub contribution calendar" width="100%">\n\n')
     after = after.replace(f"![](https://komarev.com/ghpvc/?username={USER})", "").strip()
-    # Each full-width panel is a local fragment in a single non-wrapping row.
-    # No whitespace between images: even a space shifts the alignment on mobile.
+    # Include the 16px GitHub gutter on both sides of the anchor. An exact
+    # viewport-width target prevents a left/right shift when reversing direction.
+    (GALLERY / "space.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1"/>\n'
+    )
+    gutter = '<img src="img/years/space.svg" width="16" height="1" align="top" alt="">'
+    # Align the anchor baseline to the top, and keep whitespace out of the strip.
     panels = "".join(
-        f'<img id="activity-{year}" src="img/years/{year}-panel.svg" '
-        f'width="100%" alt="{year} contributions and lines added">'
+        f'<span id="activity-{year}">{gutter}'
+        f'<img src="img/years/{year}-panel.svg" align="top" width="100%" '
+        f'alt="{year} contributions and lines added">{gutter}</span>'
         for year in years
     )
     buttons = " ".join(
