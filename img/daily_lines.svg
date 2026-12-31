@@ -33,7 +33,7 @@
 <text x="585" y="50" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle">924k</text>
 <text x="585" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Nov</text>
 <rect x="615" y="16" width="47" height="70" rx="2" fill="#3fb950" opacity="1"/>
-<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle">1948k</text>
+<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle">1949k</text>
 <text x="638" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Dec</text>
 <line x1="32" y1="114" x2="664" y2="114" stroke="#21262d" stroke-width="1" opacity="0.6"/>
 <rect x="32" y="165" width="83" height="9" rx="2" fill="#1a7f37"/>
@@ -54,6 +54,7 @@
 <rect x="487" y="168" width="83" height="6" rx="2" fill="#1a7f37"/>
 <text x="528" y="165" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">33,778</text>
 <text x="528" y="188" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Wed</text>
-<rect x="578" y="172" width="83" height="2" rx="2" fill="#1c2128"/>
+<rect x="578" y="172" width="83" height="2" rx="2" fill="#1a7f37"/>
+<text x="619" y="169" font-family="monospace" font-size="8" fill="#6e7681" text-anchor="middle">1,075</text>
 <text x="619" y="188" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Thu</text>
 </svg>
