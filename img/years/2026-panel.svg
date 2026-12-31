@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="996" height="551" viewBox="0 0 996 551"><title>2026 · Contributions and lines added</title><style>@media (prefers-reduced-motion:no-preference){.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow .65s cubic-bezier(.2,.7,.3,1) backwards}.amount{animation:appear .6s ease-out .37s backwards}@keyframes grow{from{transform:scaleY(.04)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}}}</style><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-95 -49 953 378" width="950" height="397" role="img" data-year="2026" data-commits="12528" data-contributions="14198" data-pulls="1659" x="23" y="0">
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="551" viewBox="0 0 996 551"><title>2026 · Contributions and lines added</title><style>@media (prefers-reduced-motion:no-preference){.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow .65s cubic-bezier(.2,.7,.3,1) backwards}.amount{animation:appear .6s ease-out .37s backwards}@keyframes grow{from{transform:scaleY(.04)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}}}</style><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-95 -49 953 378" width="950" height="397" role="img" data-year="2026" data-commits="12532" data-contributions="14205" data-pulls="1662" x="23" y="0">
 <title>Daily GitHub contributions</title>
 <style>
 .p{clip-path:url(#floor)}
@@ -101,7 +101,7 @@
 <path id="b110" d="M-11.4 7L0 2 14.9 5.2V115.2Q14.9 115.8 13.6 116.5L5.9 121.2q-1.8 1.2-4.4.4L-10 118.1q-1.4-.4-1.4-1Z" /><g id="c110"><use xlink:href="#b110" fill="currentColor" /><use xlink:href="#b110" fill="url(#side)" /><use xlink:href="#b110" fill="url(#shade)" /><use xlink:href="#cap" /></g>
 <path id="b81" d="M-11.4 7L0 2 14.9 5.2V86.2Q14.9 86.8 13.6 87.5L5.9 92.2q-1.8 1.2-4.4.4L-10 89.1q-1.4-.4-1.4-1Z" /><g id="c81"><use xlink:href="#b81" fill="currentColor" /><use xlink:href="#b81" fill="url(#side)" /><use xlink:href="#b81" fill="url(#shade)" /><use xlink:href="#cap" /></g>
 <path id="b124" d="M-11.4 7L0 2 14.9 5.2V129.2Q14.9 129.8 13.6 130.5L5.9 135.2q-1.8 1.2-4.4.4L-10 132.1q-1.4-.4-1.4-1Z" /><g id="c124"><use xlink:href="#b124" fill="currentColor" /><use xlink:href="#b124" fill="url(#side)" /><use xlink:href="#b124" fill="url(#shade)" /><use xlink:href="#cap" /></g>
-<path id="b76" d="M-11.4 7L0 2 14.9 5.2V81.2Q14.9 81.8 13.6 82.5L5.9 87.2q-1.8 1.2-4.4.4L-10 84.1q-1.4-.4-1.4-1Z" /><g id="c76"><use xlink:href="#b76" fill="currentColor" /><use xlink:href="#b76" fill="url(#side)" /><use xlink:href="#b76" fill="url(#shade)" /><use xlink:href="#cap" /></g>
+<path id="b77" d="M-11.4 7L0 2 14.9 5.2V82.2Q14.9 82.8 13.6 83.5L5.9 88.2q-1.8 1.2-4.4.4L-10 85.1q-1.4-.4-1.4-1Z" /><g id="c77"><use xlink:href="#b77" fill="currentColor" /><use xlink:href="#b77" fill="url(#side)" /><use xlink:href="#b77" fill="url(#shade)" /><use xlink:href="#cap" /></g>
 </defs>
 <defs><linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="54"><stop stop-color="#d3ffaf" /><stop offset=".5" stop-color="#94e575" /><stop offset="1" stop-color="#63bf55" /></linearGradient><g id="date" fill="none" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path transform="translate(0 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32" /><path transform="translate(48 0)" d="M17 0Q32 0 32 17V31Q32 48 17 48Q2 48 2 31V17Q2 0 17 0Z" /><path transform="translate(96 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32" /><path transform="translate(144 0)" d="M29 3C10-7 0 11 2 33C4 54 33 52 33 33C33 15 9 14 2 28" /></g></defs><g transform="translate(663 -15) scale(.83)"><use xlink:href="#date" x="-3.30" y="6" stroke="#15422b" /><use xlink:href="#date" x="-2.75" y="5" stroke="#1b552f" /><use xlink:href="#date" x="-2.20" y="4" stroke="#276334" /><use xlink:href="#date" x="-1.65" y="3" stroke="#327337" /><use xlink:href="#date" x="-1.10" y="2" stroke="#468c45" /><use xlink:href="#date" x="-0.55" y="1" stroke="#569f4c" /><use xlink:href="#date" stroke="url(#mint)" /></g>
 <g class="p" transform="translate(16 5)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:27ms" /></g>
@@ -459,11 +459,12 @@
 <g class="p" transform="translate(708 280)"><use xlink:href="#c52" y="-52" color="#54ac46" style="--lift:49px;--t:1426ms" /></g>
 <g class="p" transform="translate(752 282)"><use xlink:href="#c73" y="-73" color="#74c853" style="--lift:70px;--t:1454ms" /></g>
 <g class="p" transform="translate(680 283)"><use xlink:href="#c52" y="-52" color="#54ac46" style="--lift:49px;--t:1425ms" /></g>
-<g class="p" transform="translate(796 284)"><use xlink:href="#c76" y="-76" color="#78cb55" style="--lift:73px;--t:1482ms" /></g>
+<g class="p" transform="translate(796 284)"><use xlink:href="#c77" y="-77" color="#7acd56" style="--lift:74px;--t:1482ms" /></g>
 <g class="p" transform="translate(724 285)"><use xlink:href="#c61" y="-61" color="#61b94c" style="--lift:58px;--t:1453ms" /></g>
 <g class="p" transform="translate(768 287)"><use xlink:href="#c75" y="-75" color="#77ca55" style="--lift:72px;--t:1481ms" /></g>
 <g class="p" transform="translate(696 288)"><use xlink:href="#c59" y="-59" color="#5eb64a" style="--lift:56px;--t:1452ms" /></g>
 <g class="p" transform="translate(740 290)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1480ms" /></g>
+<g class="p" transform="translate(784 292)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:1508ms" /></g>
 <g class="p" transform="translate(712 293)"><use xlink:href="#c54" y="-54" color="#57af47" style="--lift:51px;--t:1479ms" /></g>
 <g class="p" transform="translate(756 295)"><use xlink:href="#c61" y="-61" color="#61b94c" style="--lift:58px;--t:1507ms" /></g>
 <g class="p" transform="translate(728 298)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:1506ms" /></g>
@@ -503,6 +504,6 @@
 <text x="585" y="50" font-family="monospace" font-size="8" fill="#238636" text-anchor="middle" class="amount">924k</text>
 <text x="585" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Nov</text>
 <rect x="615" y="16" width="47" height="70" rx="2" fill="#3fb950" opacity="1" class="bar" style="animation-delay:466ms" />
-<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle" class="amount">1944k</text>
+<text x="638" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle" class="amount">1948k</text>
 <text x="638" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Dec</text>
 </svg></svg>
