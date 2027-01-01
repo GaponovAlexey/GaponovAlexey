@@ -1,0 +1,472 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-95 -49 953 378" width="953" height="378" role="img" data-year="2026" data-commits="12545" data-contributions="14224" data-pulls="1668">
+<title>Daily GitHub contributions</title>
+<style>
+.p{clip-path:url(#floor)}
+@media (prefers-reduced-motion:no-preference){
+  .p>use{animation:rise .83s cubic-bezier(.22,.74,.23,1) var(--t) backwards,
+                   flash .56s ease-in-out calc(var(--t) + .47s)}
+  @keyframes rise{from{transform:translateY(var(--lift))}}
+  @keyframes flash{42%{color:#d7ffac}}
+}
+</style>
+<defs>
+<clipPath id="floor">
+  <path d="M-12-150H16V4.8Q16 5.3 13.4 6.5L6 11.5Q4 12.8 1 11.9L-10 8.6Q-12 8-12 7Z"/>
+</clipPath>
+<linearGradient id="side">
+  <stop stop-color="#062716" stop-opacity=".65"/>
+  <stop offset=".08" stop-color="#052813" stop-opacity=".38"/>
+  <stop offset=".47" stop-color="#021d14" stop-opacity=".33"/>
+  <stop offset=".56" stop-color="#092510" stop-opacity=".15"/>
+  <stop offset=".63" stop-color="#193a11" stop-opacity=".06"/>
+  <stop offset=".91" stop-color="#1c4111" stop-opacity=".14"/>
+  <stop offset="1" stop-color="#032915" stop-opacity=".36"/>
+</linearGradient>
+<linearGradient id="shade" x2="0" y2="1">
+  <stop stop-color="#012719" stop-opacity="0"/>
+  <stop offset=".6" stop-color="#06291b" stop-opacity=".27"/>
+  <stop offset="1" stop-color="#00150f" stop-opacity=".69"/>
+</linearGradient>
+<linearGradient id="shine" x2=".3" y2="1">
+  <stop stop-color="#fff" stop-opacity=".23"/>
+  <stop offset=".55" stop-color="#efffd9" stop-opacity=".035"/>
+  <stop offset="1" stop-color="#efffd9" stop-opacity=".14"/>
+</linearGradient>
+<path id="top" d="M-10.3 6L-2 1Q-.3 0 2.2.7L13.5 4.1Q16.2 5 13.6 6.5L5.9 11.2Q4.1 12.4 1.5 11.6L-10 8.1Q-12.8 7.3-10.3 6Z"/>
+<g id="cap">
+  <use xlink:href="#top" fill="currentColor"/>
+  <use xlink:href="#top" fill="url(#shine)" stroke="#eaffd6" stroke-opacity=".34" stroke-width=".55"/>
+</g>
+<path id="b22" d="M-11.4 7L0 2 14.9 5.2V27.2Q14.9 27.8 13.6 28.5L5.9 33.2q-1.8 1.2-4.4.4L-10 30.1q-1.4-.4-1.4-1Z"/><g id="c22"><use xlink:href="#b22" fill="currentColor"/><use xlink:href="#b22" fill="url(#side)"/><use xlink:href="#b22" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b31" d="M-11.4 7L0 2 14.9 5.2V36.2Q14.9 36.8 13.6 37.5L5.9 42.2q-1.8 1.2-4.4.4L-10 39.1q-1.4-.4-1.4-1Z"/><g id="c31"><use xlink:href="#b31" fill="currentColor"/><use xlink:href="#b31" fill="url(#side)"/><use xlink:href="#b31" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b18" d="M-11.4 7L0 2 14.9 5.2V23.2Q14.9 23.8 13.6 24.5L5.9 29.2q-1.8 1.2-4.4.4L-10 26.1q-1.4-.4-1.4-1Z"/><g id="c18"><use xlink:href="#b18" fill="currentColor"/><use xlink:href="#b18" fill="url(#side)"/><use xlink:href="#b18" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b30" d="M-11.4 7L0 2 14.9 5.2V35.2Q14.9 35.8 13.6 36.5L5.9 41.2q-1.8 1.2-4.4.4L-10 38.1q-1.4-.4-1.4-1Z"/><g id="c30"><use xlink:href="#b30" fill="currentColor"/><use xlink:href="#b30" fill="url(#side)"/><use xlink:href="#b30" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b41" d="M-11.4 7L0 2 14.9 5.2V46.2Q14.9 46.8 13.6 47.5L5.9 52.2q-1.8 1.2-4.4.4L-10 49.1q-1.4-.4-1.4-1Z"/><g id="c41"><use xlink:href="#b41" fill="currentColor"/><use xlink:href="#b41" fill="url(#side)"/><use xlink:href="#b41" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b38" d="M-11.4 7L0 2 14.9 5.2V43.2Q14.9 43.8 13.6 44.5L5.9 49.2q-1.8 1.2-4.4.4L-10 46.1q-1.4-.4-1.4-1Z"/><g id="c38"><use xlink:href="#b38" fill="currentColor"/><use xlink:href="#b38" fill="url(#side)"/><use xlink:href="#b38" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b28" d="M-11.4 7L0 2 14.9 5.2V33.2Q14.9 33.8 13.6 34.5L5.9 39.2q-1.8 1.2-4.4.4L-10 36.1q-1.4-.4-1.4-1Z"/><g id="c28"><use xlink:href="#b28" fill="currentColor"/><use xlink:href="#b28" fill="url(#side)"/><use xlink:href="#b28" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b33" d="M-11.4 7L0 2 14.9 5.2V38.2Q14.9 38.8 13.6 39.5L5.9 44.2q-1.8 1.2-4.4.4L-10 41.1q-1.4-.4-1.4-1Z"/><g id="c33"><use xlink:href="#b33" fill="currentColor"/><use xlink:href="#b33" fill="url(#side)"/><use xlink:href="#b33" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b53" d="M-11.4 7L0 2 14.9 5.2V58.2Q14.9 58.8 13.6 59.5L5.9 64.2q-1.8 1.2-4.4.4L-10 61.1q-1.4-.4-1.4-1Z"/><g id="c53"><use xlink:href="#b53" fill="currentColor"/><use xlink:href="#b53" fill="url(#side)"/><use xlink:href="#b53" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b27" d="M-11.4 7L0 2 14.9 5.2V32.2Q14.9 32.8 13.6 33.5L5.9 38.2q-1.8 1.2-4.4.4L-10 35.1q-1.4-.4-1.4-1Z"/><g id="c27"><use xlink:href="#b27" fill="currentColor"/><use xlink:href="#b27" fill="url(#side)"/><use xlink:href="#b27" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b29" d="M-11.4 7L0 2 14.9 5.2V34.2Q14.9 34.8 13.6 35.5L5.9 40.2q-1.8 1.2-4.4.4L-10 37.1q-1.4-.4-1.4-1Z"/><g id="c29"><use xlink:href="#b29" fill="currentColor"/><use xlink:href="#b29" fill="url(#side)"/><use xlink:href="#b29" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b34" d="M-11.4 7L0 2 14.9 5.2V39.2Q14.9 39.8 13.6 40.5L5.9 45.2q-1.8 1.2-4.4.4L-10 42.1q-1.4-.4-1.4-1Z"/><g id="c34"><use xlink:href="#b34" fill="currentColor"/><use xlink:href="#b34" fill="url(#side)"/><use xlink:href="#b34" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b37" d="M-11.4 7L0 2 14.9 5.2V42.2Q14.9 42.8 13.6 43.5L5.9 48.2q-1.8 1.2-4.4.4L-10 45.1q-1.4-.4-1.4-1Z"/><g id="c37"><use xlink:href="#b37" fill="currentColor"/><use xlink:href="#b37" fill="url(#side)"/><use xlink:href="#b37" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b36" d="M-11.4 7L0 2 14.9 5.2V41.2Q14.9 41.8 13.6 42.5L5.9 47.2q-1.8 1.2-4.4.4L-10 44.1q-1.4-.4-1.4-1Z"/><g id="c36"><use xlink:href="#b36" fill="currentColor"/><use xlink:href="#b36" fill="url(#side)"/><use xlink:href="#b36" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b40" d="M-11.4 7L0 2 14.9 5.2V45.2Q14.9 45.8 13.6 46.5L5.9 51.2q-1.8 1.2-4.4.4L-10 48.1q-1.4-.4-1.4-1Z"/><g id="c40"><use xlink:href="#b40" fill="currentColor"/><use xlink:href="#b40" fill="url(#side)"/><use xlink:href="#b40" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b32" d="M-11.4 7L0 2 14.9 5.2V37.2Q14.9 37.8 13.6 38.5L5.9 43.2q-1.8 1.2-4.4.4L-10 40.1q-1.4-.4-1.4-1Z"/><g id="c32"><use xlink:href="#b32" fill="currentColor"/><use xlink:href="#b32" fill="url(#side)"/><use xlink:href="#b32" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b25" d="M-11.4 7L0 2 14.9 5.2V30.2Q14.9 30.8 13.6 31.5L5.9 36.2q-1.8 1.2-4.4.4L-10 33.1q-1.4-.4-1.4-1Z"/><g id="c25"><use xlink:href="#b25" fill="currentColor"/><use xlink:href="#b25" fill="url(#side)"/><use xlink:href="#b25" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b13" d="M-11.4 7L0 2 14.9 5.2V18.2Q14.9 18.8 13.6 19.5L5.9 24.2q-1.8 1.2-4.4.4L-10 21.1q-1.4-.4-1.4-1Z"/><g id="c13"><use xlink:href="#b13" fill="currentColor"/><use xlink:href="#b13" fill="url(#side)"/><use xlink:href="#b13" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b14" d="M-11.4 7L0 2 14.9 5.2V19.2Q14.9 19.8 13.6 20.5L5.9 25.2q-1.8 1.2-4.4.4L-10 22.1q-1.4-.4-1.4-1Z"/><g id="c14"><use xlink:href="#b14" fill="currentColor"/><use xlink:href="#b14" fill="url(#side)"/><use xlink:href="#b14" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b24" d="M-11.4 7L0 2 14.9 5.2V29.2Q14.9 29.8 13.6 30.5L5.9 35.2q-1.8 1.2-4.4.4L-10 32.1q-1.4-.4-1.4-1Z"/><g id="c24"><use xlink:href="#b24" fill="currentColor"/><use xlink:href="#b24" fill="url(#side)"/><use xlink:href="#b24" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b23" d="M-11.4 7L0 2 14.9 5.2V28.2Q14.9 28.8 13.6 29.5L5.9 34.2q-1.8 1.2-4.4.4L-10 31.1q-1.4-.4-1.4-1Z"/><g id="c23"><use xlink:href="#b23" fill="currentColor"/><use xlink:href="#b23" fill="url(#side)"/><use xlink:href="#b23" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b20" d="M-11.4 7L0 2 14.9 5.2V25.2Q14.9 25.8 13.6 26.5L5.9 31.2q-1.8 1.2-4.4.4L-10 28.1q-1.4-.4-1.4-1Z"/><g id="c20"><use xlink:href="#b20" fill="currentColor"/><use xlink:href="#b20" fill="url(#side)"/><use xlink:href="#b20" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b15" d="M-11.4 7L0 2 14.9 5.2V20.2Q14.9 20.8 13.6 21.5L5.9 26.2q-1.8 1.2-4.4.4L-10 23.1q-1.4-.4-1.4-1Z"/><g id="c15"><use xlink:href="#b15" fill="currentColor"/><use xlink:href="#b15" fill="url(#side)"/><use xlink:href="#b15" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b19" d="M-11.4 7L0 2 14.9 5.2V24.2Q14.9 24.8 13.6 25.5L5.9 30.2q-1.8 1.2-4.4.4L-10 27.1q-1.4-.4-1.4-1Z"/><g id="c19"><use xlink:href="#b19" fill="currentColor"/><use xlink:href="#b19" fill="url(#side)"/><use xlink:href="#b19" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b26" d="M-11.4 7L0 2 14.9 5.2V31.2Q14.9 31.8 13.6 32.5L5.9 37.2q-1.8 1.2-4.4.4L-10 34.1q-1.4-.4-1.4-1Z"/><g id="c26"><use xlink:href="#b26" fill="currentColor"/><use xlink:href="#b26" fill="url(#side)"/><use xlink:href="#b26" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b21" d="M-11.4 7L0 2 14.9 5.2V26.2Q14.9 26.8 13.6 27.5L5.9 32.2q-1.8 1.2-4.4.4L-10 29.1q-1.4-.4-1.4-1Z"/><g id="c21"><use xlink:href="#b21" fill="currentColor"/><use xlink:href="#b21" fill="url(#side)"/><use xlink:href="#b21" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b11" d="M-11.4 7L0 2 14.9 5.2V16.2Q14.9 16.8 13.6 17.5L5.9 22.2q-1.8 1.2-4.4.4L-10 19.1q-1.4-.4-1.4-1Z"/><g id="c11"><use xlink:href="#b11" fill="currentColor"/><use xlink:href="#b11" fill="url(#side)"/><use xlink:href="#b11" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b9" d="M-11.4 7L0 2 14.9 5.2V14.2Q14.9 14.8 13.6 15.5L5.9 20.2q-1.8 1.2-4.4.4L-10 17.1q-1.4-.4-1.4-1Z"/><g id="c9"><use xlink:href="#b9" fill="currentColor"/><use xlink:href="#b9" fill="url(#side)"/><use xlink:href="#b9" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b4" d="M-11.4 7L0 2 14.9 5.2V9.2Q14.9 9.8 13.6 10.5L5.9 15.2q-1.8 1.2-4.4.4L-10 12.1q-1.4-.4-1.4-1Z"/><g id="c4"><use xlink:href="#b4" fill="currentColor"/><use xlink:href="#b4" fill="url(#side)"/><use xlink:href="#b4" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b16" d="M-11.4 7L0 2 14.9 5.2V21.2Q14.9 21.8 13.6 22.5L5.9 27.2q-1.8 1.2-4.4.4L-10 24.1q-1.4-.4-1.4-1Z"/><g id="c16"><use xlink:href="#b16" fill="currentColor"/><use xlink:href="#b16" fill="url(#side)"/><use xlink:href="#b16" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b17" d="M-11.4 7L0 2 14.9 5.2V22.2Q14.9 22.8 13.6 23.5L5.9 28.2q-1.8 1.2-4.4.4L-10 25.1q-1.4-.4-1.4-1Z"/><g id="c17"><use xlink:href="#b17" fill="currentColor"/><use xlink:href="#b17" fill="url(#side)"/><use xlink:href="#b17" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b35" d="M-11.4 7L0 2 14.9 5.2V40.2Q14.9 40.8 13.6 41.5L5.9 46.2q-1.8 1.2-4.4.4L-10 43.1q-1.4-.4-1.4-1Z"/><g id="c35"><use xlink:href="#b35" fill="currentColor"/><use xlink:href="#b35" fill="url(#side)"/><use xlink:href="#b35" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b45" d="M-11.4 7L0 2 14.9 5.2V50.2Q14.9 50.8 13.6 51.5L5.9 56.2q-1.8 1.2-4.4.4L-10 53.1q-1.4-.4-1.4-1Z"/><g id="c45"><use xlink:href="#b45" fill="currentColor"/><use xlink:href="#b45" fill="url(#side)"/><use xlink:href="#b45" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b44" d="M-11.4 7L0 2 14.9 5.2V49.2Q14.9 49.8 13.6 50.5L5.9 55.2q-1.8 1.2-4.4.4L-10 52.1q-1.4-.4-1.4-1Z"/><g id="c44"><use xlink:href="#b44" fill="currentColor"/><use xlink:href="#b44" fill="url(#side)"/><use xlink:href="#b44" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b48" d="M-11.4 7L0 2 14.9 5.2V53.2Q14.9 53.8 13.6 54.5L5.9 59.2q-1.8 1.2-4.4.4L-10 56.1q-1.4-.4-1.4-1Z"/><g id="c48"><use xlink:href="#b48" fill="currentColor"/><use xlink:href="#b48" fill="url(#side)"/><use xlink:href="#b48" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b54" d="M-11.4 7L0 2 14.9 5.2V59.2Q14.9 59.8 13.6 60.5L5.9 65.2q-1.8 1.2-4.4.4L-10 62.1q-1.4-.4-1.4-1Z"/><g id="c54"><use xlink:href="#b54" fill="currentColor"/><use xlink:href="#b54" fill="url(#side)"/><use xlink:href="#b54" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b59" d="M-11.4 7L0 2 14.9 5.2V64.2Q14.9 64.8 13.6 65.5L5.9 70.2q-1.8 1.2-4.4.4L-10 67.1q-1.4-.4-1.4-1Z"/><g id="c59"><use xlink:href="#b59" fill="currentColor"/><use xlink:href="#b59" fill="url(#side)"/><use xlink:href="#b59" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b60" d="M-11.4 7L0 2 14.9 5.2V65.2Q14.9 65.8 13.6 66.5L5.9 71.2q-1.8 1.2-4.4.4L-10 68.1q-1.4-.4-1.4-1Z"/><g id="c60"><use xlink:href="#b60" fill="currentColor"/><use xlink:href="#b60" fill="url(#side)"/><use xlink:href="#b60" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b39" d="M-11.4 7L0 2 14.9 5.2V44.2Q14.9 44.8 13.6 45.5L5.9 50.2q-1.8 1.2-4.4.4L-10 47.1q-1.4-.4-1.4-1Z"/><g id="c39"><use xlink:href="#b39" fill="currentColor"/><use xlink:href="#b39" fill="url(#side)"/><use xlink:href="#b39" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b47" d="M-11.4 7L0 2 14.9 5.2V52.2Q14.9 52.8 13.6 53.5L5.9 58.2q-1.8 1.2-4.4.4L-10 55.1q-1.4-.4-1.4-1Z"/><g id="c47"><use xlink:href="#b47" fill="currentColor"/><use xlink:href="#b47" fill="url(#side)"/><use xlink:href="#b47" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b62" d="M-11.4 7L0 2 14.9 5.2V67.2Q14.9 67.8 13.6 68.5L5.9 73.2q-1.8 1.2-4.4.4L-10 70.1q-1.4-.4-1.4-1Z"/><g id="c62"><use xlink:href="#b62" fill="currentColor"/><use xlink:href="#b62" fill="url(#side)"/><use xlink:href="#b62" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b66" d="M-11.4 7L0 2 14.9 5.2V71.2Q14.9 71.8 13.6 72.5L5.9 77.2q-1.8 1.2-4.4.4L-10 74.1q-1.4-.4-1.4-1Z"/><g id="c66"><use xlink:href="#b66" fill="currentColor"/><use xlink:href="#b66" fill="url(#side)"/><use xlink:href="#b66" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b58" d="M-11.4 7L0 2 14.9 5.2V63.2Q14.9 63.8 13.6 64.5L5.9 69.2q-1.8 1.2-4.4.4L-10 66.1q-1.4-.4-1.4-1Z"/><g id="c58"><use xlink:href="#b58" fill="currentColor"/><use xlink:href="#b58" fill="url(#side)"/><use xlink:href="#b58" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b75" d="M-11.4 7L0 2 14.9 5.2V80.2Q14.9 80.8 13.6 81.5L5.9 86.2q-1.8 1.2-4.4.4L-10 83.1q-1.4-.4-1.4-1Z"/><g id="c75"><use xlink:href="#b75" fill="currentColor"/><use xlink:href="#b75" fill="url(#side)"/><use xlink:href="#b75" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b42" d="M-11.4 7L0 2 14.9 5.2V47.2Q14.9 47.8 13.6 48.5L5.9 53.2q-1.8 1.2-4.4.4L-10 50.1q-1.4-.4-1.4-1Z"/><g id="c42"><use xlink:href="#b42" fill="currentColor"/><use xlink:href="#b42" fill="url(#side)"/><use xlink:href="#b42" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b46" d="M-11.4 7L0 2 14.9 5.2V51.2Q14.9 51.8 13.6 52.5L5.9 57.2q-1.8 1.2-4.4.4L-10 54.1q-1.4-.4-1.4-1Z"/><g id="c46"><use xlink:href="#b46" fill="currentColor"/><use xlink:href="#b46" fill="url(#side)"/><use xlink:href="#b46" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b65" d="M-11.4 7L0 2 14.9 5.2V70.2Q14.9 70.8 13.6 71.5L5.9 76.2q-1.8 1.2-4.4.4L-10 73.1q-1.4-.4-1.4-1Z"/><g id="c65"><use xlink:href="#b65" fill="currentColor"/><use xlink:href="#b65" fill="url(#side)"/><use xlink:href="#b65" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b55" d="M-11.4 7L0 2 14.9 5.2V60.2Q14.9 60.8 13.6 61.5L5.9 66.2q-1.8 1.2-4.4.4L-10 63.1q-1.4-.4-1.4-1Z"/><g id="c55"><use xlink:href="#b55" fill="currentColor"/><use xlink:href="#b55" fill="url(#side)"/><use xlink:href="#b55" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b78" d="M-11.4 7L0 2 14.9 5.2V83.2Q14.9 83.8 13.6 84.5L5.9 89.2q-1.8 1.2-4.4.4L-10 86.1q-1.4-.4-1.4-1Z"/><g id="c78"><use xlink:href="#b78" fill="currentColor"/><use xlink:href="#b78" fill="url(#side)"/><use xlink:href="#b78" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b69" d="M-11.4 7L0 2 14.9 5.2V74.2Q14.9 74.8 13.6 75.5L5.9 80.2q-1.8 1.2-4.4.4L-10 77.1q-1.4-.4-1.4-1Z"/><g id="c69"><use xlink:href="#b69" fill="currentColor"/><use xlink:href="#b69" fill="url(#side)"/><use xlink:href="#b69" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b80" d="M-11.4 7L0 2 14.9 5.2V85.2Q14.9 85.8 13.6 86.5L5.9 91.2q-1.8 1.2-4.4.4L-10 88.1q-1.4-.4-1.4-1Z"/><g id="c80"><use xlink:href="#b80" fill="currentColor"/><use xlink:href="#b80" fill="url(#side)"/><use xlink:href="#b80" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b52" d="M-11.4 7L0 2 14.9 5.2V57.2Q14.9 57.8 13.6 58.5L5.9 63.2q-1.8 1.2-4.4.4L-10 60.1q-1.4-.4-1.4-1Z"/><g id="c52"><use xlink:href="#b52" fill="currentColor"/><use xlink:href="#b52" fill="url(#side)"/><use xlink:href="#b52" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b67" d="M-11.4 7L0 2 14.9 5.2V72.2Q14.9 72.8 13.6 73.5L5.9 78.2q-1.8 1.2-4.4.4L-10 75.1q-1.4-.4-1.4-1Z"/><g id="c67"><use xlink:href="#b67" fill="currentColor"/><use xlink:href="#b67" fill="url(#side)"/><use xlink:href="#b67" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b70" d="M-11.4 7L0 2 14.9 5.2V75.2Q14.9 75.8 13.6 76.5L5.9 81.2q-1.8 1.2-4.4.4L-10 78.1q-1.4-.4-1.4-1Z"/><g id="c70"><use xlink:href="#b70" fill="currentColor"/><use xlink:href="#b70" fill="url(#side)"/><use xlink:href="#b70" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b74" d="M-11.4 7L0 2 14.9 5.2V79.2Q14.9 79.8 13.6 80.5L5.9 85.2q-1.8 1.2-4.4.4L-10 82.1q-1.4-.4-1.4-1Z"/><g id="c74"><use xlink:href="#b74" fill="currentColor"/><use xlink:href="#b74" fill="url(#side)"/><use xlink:href="#b74" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b57" d="M-11.4 7L0 2 14.9 5.2V62.2Q14.9 62.8 13.6 63.5L5.9 68.2q-1.8 1.2-4.4.4L-10 65.1q-1.4-.4-1.4-1Z"/><g id="c57"><use xlink:href="#b57" fill="currentColor"/><use xlink:href="#b57" fill="url(#side)"/><use xlink:href="#b57" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b50" d="M-11.4 7L0 2 14.9 5.2V55.2Q14.9 55.8 13.6 56.5L5.9 61.2q-1.8 1.2-4.4.4L-10 58.1q-1.4-.4-1.4-1Z"/><g id="c50"><use xlink:href="#b50" fill="currentColor"/><use xlink:href="#b50" fill="url(#side)"/><use xlink:href="#b50" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b61" d="M-11.4 7L0 2 14.9 5.2V66.2Q14.9 66.8 13.6 67.5L5.9 72.2q-1.8 1.2-4.4.4L-10 69.1q-1.4-.4-1.4-1Z"/><g id="c61"><use xlink:href="#b61" fill="currentColor"/><use xlink:href="#b61" fill="url(#side)"/><use xlink:href="#b61" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b82" d="M-11.4 7L0 2 14.9 5.2V87.2Q14.9 87.8 13.6 88.5L5.9 93.2q-1.8 1.2-4.4.4L-10 90.1q-1.4-.4-1.4-1Z"/><g id="c82"><use xlink:href="#b82" fill="currentColor"/><use xlink:href="#b82" fill="url(#side)"/><use xlink:href="#b82" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b51" d="M-11.4 7L0 2 14.9 5.2V56.2Q14.9 56.8 13.6 57.5L5.9 62.2q-1.8 1.2-4.4.4L-10 59.1q-1.4-.4-1.4-1Z"/><g id="c51"><use xlink:href="#b51" fill="currentColor"/><use xlink:href="#b51" fill="url(#side)"/><use xlink:href="#b51" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b73" d="M-11.4 7L0 2 14.9 5.2V78.2Q14.9 78.8 13.6 79.5L5.9 84.2q-1.8 1.2-4.4.4L-10 81.1q-1.4-.4-1.4-1Z"/><g id="c73"><use xlink:href="#b73" fill="currentColor"/><use xlink:href="#b73" fill="url(#side)"/><use xlink:href="#b73" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b110" d="M-11.4 7L0 2 14.9 5.2V115.2Q14.9 115.8 13.6 116.5L5.9 121.2q-1.8 1.2-4.4.4L-10 118.1q-1.4-.4-1.4-1Z"/><g id="c110"><use xlink:href="#b110" fill="currentColor"/><use xlink:href="#b110" fill="url(#side)"/><use xlink:href="#b110" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b81" d="M-11.4 7L0 2 14.9 5.2V86.2Q14.9 86.8 13.6 87.5L5.9 92.2q-1.8 1.2-4.4.4L-10 89.1q-1.4-.4-1.4-1Z"/><g id="c81"><use xlink:href="#b81" fill="currentColor"/><use xlink:href="#b81" fill="url(#side)"/><use xlink:href="#b81" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b124" d="M-11.4 7L0 2 14.9 5.2V129.2Q14.9 129.8 13.6 130.5L5.9 135.2q-1.8 1.2-4.4.4L-10 132.1q-1.4-.4-1.4-1Z"/><g id="c124"><use xlink:href="#b124" fill="currentColor"/><use xlink:href="#b124" fill="url(#side)"/><use xlink:href="#b124" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+<path id="b77" d="M-11.4 7L0 2 14.9 5.2V82.2Q14.9 82.8 13.6 83.5L5.9 88.2q-1.8 1.2-4.4.4L-10 85.1q-1.4-.4-1.4-1Z"/><g id="c77"><use xlink:href="#b77" fill="currentColor"/><use xlink:href="#b77" fill="url(#side)"/><use xlink:href="#b77" fill="url(#shade)"/><use xlink:href="#cap"/></g>
+</defs>
+<defs><linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="54"><stop stop-color="#d3ffaf"/><stop offset=".5" stop-color="#94e575"/><stop offset="1" stop-color="#63bf55"/></linearGradient><g id="date" fill="none" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path transform="translate(0 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32"/><path transform="translate(48 0)" d="M17 0Q32 0 32 17V31Q32 48 17 48Q2 48 2 31V17Q2 0 17 0Z"/><path transform="translate(96 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32"/><path transform="translate(144 0)" d="M29 3C10-7 0 11 2 33C4 54 33 52 33 33C33 15 9 14 2 28"/></g></defs><g transform="translate(663 -15) scale(.83)"><use xlink:href="#date" x="-3.30" y="6" stroke="#15422b"/><use xlink:href="#date" x="-2.75" y="5" stroke="#1b552f"/><use xlink:href="#date" x="-2.20" y="4" stroke="#276334"/><use xlink:href="#date" x="-1.65" y="3" stroke="#327337"/><use xlink:href="#date" x="-1.10" y="2" stroke="#468c45"/><use xlink:href="#date" x="-0.55" y="1" stroke="#569f4c"/><use xlink:href="#date" stroke="url(#mint)"/></g>
+<g class="p" transform="translate(16 5)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:27ms"/></g>
+<g class="p" transform="translate(32 10)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:54ms"/></g>
+<g class="p" transform="translate(4 13)"><use xlink:href="#c41" y="-41" color="#449c3f" style="--lift:38px;--t:53ms"/></g>
+<g class="p" transform="translate(48 15)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:81ms"/></g>
+<g class="p" transform="translate(20 18)"><use xlink:href="#c53" y="-53" color="#56ae46" style="--lift:50px;--t:80ms"/></g>
+<g class="p" transform="translate(64 20)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:108ms"/></g>
+<g class="p" transform="translate(-8 21)"><use xlink:href="#c38" y="-38" color="#3f973d" style="--lift:35px;--t:79ms"/></g>
+<g class="p" transform="translate(36 23)"><use xlink:href="#c37" y="-37" color="#3e963c" style="--lift:34px;--t:107ms"/></g>
+<g class="p" transform="translate(80 25)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:135ms"/></g>
+<g class="p" transform="translate(8 26)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:106ms"/></g>
+<g class="p" transform="translate(52 28)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:134ms"/></g>
+<g class="p" transform="translate(-20 29)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:105ms"/></g>
+<g class="p" transform="translate(96 30)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:162ms"/></g>
+<g class="p" transform="translate(24 31)"><use xlink:href="#c36" y="-36" color="#3c943c" style="--lift:33px;--t:133ms"/></g>
+<g class="p" transform="translate(-48 32)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:104ms"/></g>
+<g class="p" transform="translate(68 33)"><use xlink:href="#c38" y="-38" color="#3f973d" style="--lift:35px;--t:161ms"/></g>
+<g class="p" transform="translate(-4 34)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:132ms"/></g>
+<g class="p" transform="translate(112 35)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:189ms"/></g>
+<g class="p" transform="translate(40 36)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:160ms"/></g>
+<g class="p" transform="translate(-32 37)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:131ms"/></g>
+<g class="p" transform="translate(84 38)"><use xlink:href="#c38" y="-38" color="#3f973d" style="--lift:35px;--t:188ms"/></g>
+<g class="p" transform="translate(12 39)"><use xlink:href="#c36" y="-36" color="#3c943c" style="--lift:33px;--t:159ms"/></g>
+<g class="p" transform="translate(-60 40)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:130ms"/></g>
+<g class="p" transform="translate(128 40)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:216ms"/></g>
+<g class="p" transform="translate(56 41)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:187ms"/></g>
+<g class="p" transform="translate(-16 42)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:158ms"/></g>
+<g class="p" transform="translate(100 43)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:215ms"/></g>
+<g class="p" transform="translate(28 44)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:186ms"/></g>
+<g class="p" transform="translate(-44 45)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:157ms"/></g>
+<g class="p" transform="translate(144 45)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:243ms"/></g>
+<g class="p" transform="translate(72 46)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:214ms"/></g>
+<g class="p" transform="translate(0 47)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:185ms"/></g>
+<g class="p" transform="translate(-72 48)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:156ms"/></g>
+<g class="p" transform="translate(116 48)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:242ms"/></g>
+<g class="p" transform="translate(44 49)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:213ms"/></g>
+<g class="p" transform="translate(-28 50)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:184ms"/></g>
+<g class="p" transform="translate(160 50)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:270ms"/></g>
+<g class="p" transform="translate(88 51)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:241ms"/></g>
+<g class="p" transform="translate(16 52)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:212ms"/></g>
+<g class="p" transform="translate(-56 53)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:183ms"/></g>
+<g class="p" transform="translate(132 53)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:269ms"/></g>
+<g class="p" transform="translate(60 54)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:240ms"/></g>
+<g class="p" transform="translate(-12 55)"><use xlink:href="#c40" y="-40" color="#429b3e" style="--lift:37px;--t:211ms"/></g>
+<g class="p" transform="translate(176 55)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:297ms"/></g>
+<g class="p" transform="translate(104 56)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:268ms"/></g>
+<g class="p" transform="translate(32 57)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:239ms"/></g>
+<g class="p" transform="translate(-40 58)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:210ms"/></g>
+<g class="p" transform="translate(148 58)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:296ms"/></g>
+<g class="p" transform="translate(76 59)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:267ms"/></g>
+<g class="p" transform="translate(4 60)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:238ms"/></g>
+<g class="p" transform="translate(192 60)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:324ms"/></g>
+<g class="p" transform="translate(120 61)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:295ms"/></g>
+<g class="p" transform="translate(48 62)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:266ms"/></g>
+<g class="p" transform="translate(-24 63)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:237ms"/></g>
+<g class="p" transform="translate(164 63)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:323ms"/></g>
+<g class="p" transform="translate(92 64)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:294ms"/></g>
+<g class="p" transform="translate(20 65)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:265ms"/></g>
+<g class="p" transform="translate(208 65)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:351ms"/></g>
+<g class="p" transform="translate(136 66)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:322ms"/></g>
+<g class="p" transform="translate(64 67)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:293ms"/></g>
+<g class="p" transform="translate(-8 68)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:264ms"/></g>
+<g class="p" transform="translate(180 68)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:350ms"/></g>
+<g class="p" transform="translate(108 69)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:321ms"/></g>
+<g class="p" transform="translate(36 70)"><use xlink:href="#c37" y="-37" color="#3e963c" style="--lift:34px;--t:292ms"/></g>
+<g class="p" transform="translate(224 70)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:378ms"/></g>
+<g class="p" transform="translate(152 71)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:349ms"/></g>
+<g class="p" transform="translate(80 72)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:320ms"/></g>
+<g class="p" transform="translate(8 73)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:291ms"/></g>
+<g class="p" transform="translate(196 73)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:377ms"/></g>
+<g class="p" transform="translate(124 74)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:348ms"/></g>
+<g class="p" transform="translate(52 75)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:319ms"/></g>
+<g class="p" transform="translate(240 75)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:405ms"/></g>
+<g class="p" transform="translate(168 76)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:376ms"/></g>
+<g class="p" transform="translate(96 77)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:347ms"/></g>
+<g class="p" transform="translate(24 78)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:318ms"/></g>
+<g class="p" transform="translate(212 78)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:404ms"/></g>
+<g class="p" transform="translate(140 79)"><use xlink:href="#c26" y="-26" color="#2e8335" style="--lift:23px;--t:375ms"/></g>
+<g class="p" transform="translate(68 80)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:346ms"/></g>
+<g class="p" transform="translate(256 80)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:432ms"/></g>
+<g class="p" transform="translate(184 81)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:403ms"/></g>
+<g class="p" transform="translate(112 82)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:374ms"/></g>
+<g class="p" transform="translate(40 83)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:345ms"/></g>
+<g class="p" transform="translate(228 83)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:431ms"/></g>
+<g class="p" transform="translate(156 84)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:402ms"/></g>
+<g class="p" transform="translate(84 85)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:373ms"/></g>
+<g class="p" transform="translate(272 85)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:459ms"/></g>
+<g class="p" transform="translate(200 86)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:430ms"/></g>
+<g class="p" transform="translate(128 87)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:401ms"/></g>
+<g class="p" transform="translate(56 88)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:372ms"/></g>
+<g class="p" transform="translate(244 88)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:458ms"/></g>
+<g class="p" transform="translate(172 89)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:429ms"/></g>
+<g class="p" transform="translate(100 90)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:400ms"/></g>
+<g class="p" transform="translate(288 90)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:486ms"/></g>
+<g class="p" transform="translate(216 91)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:457ms"/></g>
+<g class="p" transform="translate(144 92)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:428ms"/></g>
+<g class="p" transform="translate(72 93)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:399ms"/></g>
+<g class="p" transform="translate(260 93)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:485ms"/></g>
+<g class="p" transform="translate(188 94)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:456ms"/></g>
+<g class="p" transform="translate(116 95)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:427ms"/></g>
+<g class="p" transform="translate(304 95)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:513ms"/></g>
+<g class="p" transform="translate(232 96)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:484ms"/></g>
+<g class="p" transform="translate(160 97)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:455ms"/></g>
+<g class="p" transform="translate(88 98)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:426ms"/></g>
+<g class="p" transform="translate(276 98)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:512ms"/></g>
+<g class="p" transform="translate(204 99)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:483ms"/></g>
+<g class="p" transform="translate(132 100)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:454ms"/></g>
+<g class="p" transform="translate(320 100)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:540ms"/></g>
+<g class="p" transform="translate(248 101)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:511ms"/></g>
+<g class="p" transform="translate(176 102)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:482ms"/></g>
+<g class="p" transform="translate(104 103)"><use xlink:href="#c38" y="-38" color="#3f973d" style="--lift:35px;--t:453ms"/></g>
+<g class="p" transform="translate(292 103)"><use xlink:href="#c26" y="-26" color="#2e8335" style="--lift:23px;--t:539ms"/></g>
+<g class="p" transform="translate(220 104)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:510ms"/></g>
+<g class="p" transform="translate(148 105)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:481ms"/></g>
+<g class="p" transform="translate(336 105)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:567ms"/></g>
+<g class="p" transform="translate(264 106)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:538ms"/></g>
+<g class="p" transform="translate(192 107)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:509ms"/></g>
+<g class="p" transform="translate(120 108)"><use xlink:href="#c26" y="-26" color="#2e8335" style="--lift:23px;--t:480ms"/></g>
+<g class="p" transform="translate(308 108)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:566ms"/></g>
+<g class="p" transform="translate(236 109)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:537ms"/></g>
+<g class="p" transform="translate(164 110)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:508ms"/></g>
+<g class="p" transform="translate(352 110)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:594ms"/></g>
+<g class="p" transform="translate(280 111)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:565ms"/></g>
+<g class="p" transform="translate(208 112)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:536ms"/></g>
+<g class="p" transform="translate(136 113)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:507ms"/></g>
+<g class="p" transform="translate(324 113)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:593ms"/></g>
+<g class="p" transform="translate(252 114)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:564ms"/></g>
+<g class="p" transform="translate(180 115)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:535ms"/></g>
+<g class="p" transform="translate(368 115)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:621ms"/></g>
+<g class="p" transform="translate(296 116)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:592ms"/></g>
+<g class="p" transform="translate(224 117)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:563ms"/></g>
+<g class="p" transform="translate(152 118)"><use xlink:href="#c36" y="-36" color="#3c943c" style="--lift:33px;--t:534ms"/></g>
+<g class="p" transform="translate(340 118)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:620ms"/></g>
+<g class="p" transform="translate(268 119)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:591ms"/></g>
+<g class="p" transform="translate(196 120)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:562ms"/></g>
+<g class="p" transform="translate(384 120)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:648ms"/></g>
+<g class="p" transform="translate(312 121)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:619ms"/></g>
+<g class="p" transform="translate(240 122)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:590ms"/></g>
+<g class="p" transform="translate(168 123)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:561ms"/></g>
+<g class="p" transform="translate(356 123)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:647ms"/></g>
+<g class="p" transform="translate(284 124)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:618ms"/></g>
+<g class="p" transform="translate(212 125)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:589ms"/></g>
+<g class="p" transform="translate(400 125)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:675ms"/></g>
+<g class="p" transform="translate(328 126)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:646ms"/></g>
+<g class="p" transform="translate(256 127)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:617ms"/></g>
+<g class="p" transform="translate(184 128)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:588ms"/></g>
+<g class="p" transform="translate(372 128)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:674ms"/></g>
+<g class="p" transform="translate(300 129)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:645ms"/></g>
+<g class="p" transform="translate(228 130)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:616ms"/></g>
+<g class="p" transform="translate(416 130)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:702ms"/></g>
+<g class="p" transform="translate(344 131)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:673ms"/></g>
+<g class="p" transform="translate(272 132)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:644ms"/></g>
+<g class="p" transform="translate(200 133)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:615ms"/></g>
+<g class="p" transform="translate(388 133)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:701ms"/></g>
+<g class="p" transform="translate(316 134)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:672ms"/></g>
+<g class="p" transform="translate(244 135)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:643ms"/></g>
+<g class="p" transform="translate(432 135)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:729ms"/></g>
+<g class="p" transform="translate(360 136)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:700ms"/></g>
+<g class="p" transform="translate(288 137)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:671ms"/></g>
+<g class="p" transform="translate(216 138)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:642ms"/></g>
+<g class="p" transform="translate(404 138)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:728ms"/></g>
+<g class="p" transform="translate(332 139)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:699ms"/></g>
+<g class="p" transform="translate(260 140)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:670ms"/></g>
+<g class="p" transform="translate(448 140)"><use xlink:href="#c35" y="-35" color="#3b933b" style="--lift:32px;--t:756ms"/></g>
+<g class="p" transform="translate(376 141)"><use xlink:href="#c32" y="-32" color="#378d39" style="--lift:29px;--t:727ms"/></g>
+<g class="p" transform="translate(304 142)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:698ms"/></g>
+<g class="p" transform="translate(232 143)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:669ms"/></g>
+<g class="p" transform="translate(420 143)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:755ms"/></g>
+<g class="p" transform="translate(348 144)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:726ms"/></g>
+<g class="p" transform="translate(276 145)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:697ms"/></g>
+<g class="p" transform="translate(464 145)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:783ms"/></g>
+<g class="p" transform="translate(392 146)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:754ms"/></g>
+<g class="p" transform="translate(320 147)"><use xlink:href="#c41" y="-41" color="#449c3f" style="--lift:38px;--t:725ms"/></g>
+<g class="p" transform="translate(248 148)"><use xlink:href="#c4" y="-4" color="#103e27" style="--lift:1px;--t:696ms"/></g>
+<g class="p" transform="translate(436 148)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:782ms"/></g>
+<g class="p" transform="translate(364 149)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:753ms"/></g>
+<g class="p" transform="translate(292 150)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:724ms"/></g>
+<g class="p" transform="translate(480 150)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:810ms"/></g>
+<g class="p" transform="translate(408 151)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:781ms"/></g>
+<g class="p" transform="translate(336 152)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:752ms"/></g>
+<g class="p" transform="translate(264 153)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:723ms"/></g>
+<g class="p" transform="translate(452 153)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:809ms"/></g>
+<g class="p" transform="translate(380 154)"><use xlink:href="#c37" y="-37" color="#3e963c" style="--lift:34px;--t:780ms"/></g>
+<g class="p" transform="translate(308 155)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:751ms"/></g>
+<g class="p" transform="translate(496 155)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:837ms"/></g>
+<g class="p" transform="translate(424 156)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:808ms"/></g>
+<g class="p" transform="translate(352 157)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:779ms"/></g>
+<g class="p" transform="translate(280 158)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:750ms"/></g>
+<g class="p" transform="translate(468 158)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:836ms"/></g>
+<g class="p" transform="translate(396 159)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:807ms"/></g>
+<g class="p" transform="translate(324 160)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:778ms"/></g>
+<g class="p" transform="translate(512 160)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:864ms"/></g>
+<g class="p" transform="translate(440 161)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:835ms"/></g>
+<g class="p" transform="translate(368 162)"><use xlink:href="#c35" y="-35" color="#3b933b" style="--lift:32px;--t:806ms"/></g>
+<g class="p" transform="translate(296 163)"><use xlink:href="#c37" y="-37" color="#3e963c" style="--lift:34px;--t:777ms"/></g>
+<g class="p" transform="translate(484 163)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:863ms"/></g>
+<g class="p" transform="translate(412 164)"><use xlink:href="#c45" y="-45" color="#4aa241" style="--lift:42px;--t:834ms"/></g>
+<g class="p" transform="translate(340 165)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:805ms"/></g>
+<g class="p" transform="translate(528 165)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:891ms"/></g>
+<g class="p" transform="translate(456 166)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:862ms"/></g>
+<g class="p" transform="translate(384 167)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:833ms"/></g>
+<g class="p" transform="translate(312 168)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:804ms"/></g>
+<g class="p" transform="translate(500 168)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:890ms"/></g>
+<g class="p" transform="translate(428 169)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:861ms"/></g>
+<g class="p" transform="translate(356 170)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:832ms"/></g>
+<g class="p" transform="translate(544 170)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:918ms"/></g>
+<g class="p" transform="translate(472 171)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:889ms"/></g>
+<g class="p" transform="translate(400 172)"><use xlink:href="#c44" y="-44" color="#48a141" style="--lift:41px;--t:860ms"/></g>
+<g class="p" transform="translate(328 173)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:831ms"/></g>
+<g class="p" transform="translate(516 173)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:917ms"/></g>
+<g class="p" transform="translate(444 174)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:888ms"/></g>
+<g class="p" transform="translate(372 175)"><use xlink:href="#c40" y="-40" color="#429b3e" style="--lift:37px;--t:859ms"/></g>
+<g class="p" transform="translate(560 175)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:945ms"/></g>
+<g class="p" transform="translate(488 176)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:916ms"/></g>
+<g class="p" transform="translate(416 177)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:887ms"/></g>
+<g class="p" transform="translate(344 178)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:858ms"/></g>
+<g class="p" transform="translate(532 178)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:944ms"/></g>
+<g class="p" transform="translate(460 179)"><use xlink:href="#c26" y="-26" color="#2e8335" style="--lift:23px;--t:915ms"/></g>
+<g class="p" transform="translate(388 180)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:886ms"/></g>
+<g class="p" transform="translate(576 180)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:972ms"/></g>
+<g class="p" transform="translate(504 181)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:943ms"/></g>
+<g class="p" transform="translate(432 182)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:914ms"/></g>
+<g class="p" transform="translate(360 183)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:885ms"/></g>
+<g class="p" transform="translate(548 183)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:971ms"/></g>
+<g class="p" transform="translate(476 184)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:942ms"/></g>
+<g class="p" transform="translate(404 185)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:913ms"/></g>
+<g class="p" transform="translate(592 185)"><use xlink:href="#c28" y="-28" color="#318636" style="--lift:25px;--t:999ms"/></g>
+<g class="p" transform="translate(520 186)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:970ms"/></g>
+<g class="p" transform="translate(448 187)"><use xlink:href="#c23" y="-23" color="#2a7d33" style="--lift:20px;--t:941ms"/></g>
+<g class="p" transform="translate(376 188)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:912ms"/></g>
+<g class="p" transform="translate(564 188)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:998ms"/></g>
+<g class="p" transform="translate(492 189)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:969ms"/></g>
+<g class="p" transform="translate(420 190)"><use xlink:href="#c37" y="-37" color="#3e963c" style="--lift:34px;--t:940ms"/></g>
+<g class="p" transform="translate(608 190)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:1026ms"/></g>
+<g class="p" transform="translate(536 191)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:997ms"/></g>
+<g class="p" transform="translate(464 192)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:968ms"/></g>
+<g class="p" transform="translate(392 193)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:939ms"/></g>
+<g class="p" transform="translate(580 193)"><use xlink:href="#c30" y="-30" color="#348a38" style="--lift:27px;--t:1025ms"/></g>
+<g class="p" transform="translate(508 194)"><use xlink:href="#c29" y="-29" color="#328837" style="--lift:26px;--t:996ms"/></g>
+<g class="p" transform="translate(436 195)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:967ms"/></g>
+<g class="p" transform="translate(624 195)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:1053ms"/></g>
+<g class="p" transform="translate(552 196)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:1024ms"/></g>
+<g class="p" transform="translate(480 197)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:995ms"/></g>
+<g class="p" transform="translate(408 198)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:966ms"/></g>
+<g class="p" transform="translate(596 198)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1052ms"/></g>
+<g class="p" transform="translate(524 199)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:1023ms"/></g>
+<g class="p" transform="translate(452 200)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:994ms"/></g>
+<g class="p" transform="translate(640 200)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1080ms"/></g>
+<g class="p" transform="translate(568 201)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:1051ms"/></g>
+<g class="p" transform="translate(496 202)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1022ms"/></g>
+<g class="p" transform="translate(424 203)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:993ms"/></g>
+<g class="p" transform="translate(612 203)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:1079ms"/></g>
+<g class="p" transform="translate(540 204)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1050ms"/></g>
+<g class="p" transform="translate(468 205)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1021ms"/></g>
+<g class="p" transform="translate(656 205)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1107ms"/></g>
+<g class="p" transform="translate(584 206)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1078ms"/></g>
+<g class="p" transform="translate(512 207)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1049ms"/></g>
+<g class="p" transform="translate(440 208)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:1020ms"/></g>
+<g class="p" transform="translate(628 208)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:1106ms"/></g>
+<g class="p" transform="translate(556 209)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1077ms"/></g>
+<g class="p" transform="translate(484 210)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:1048ms"/></g>
+<g class="p" transform="translate(672 210)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:1134ms"/></g>
+<g class="p" transform="translate(600 211)"><use xlink:href="#c17" y="-17" color="#21702f" style="--lift:14px;--t:1105ms"/></g>
+<g class="p" transform="translate(528 212)"><use xlink:href="#c16" y="-16" color="#206d2f" style="--lift:13px;--t:1076ms"/></g>
+<g class="p" transform="translate(456 213)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:1047ms"/></g>
+<g class="p" transform="translate(644 213)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1133ms"/></g>
+<g class="p" transform="translate(572 214)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:1104ms"/></g>
+<g class="p" transform="translate(500 215)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1075ms"/></g>
+<g class="p" transform="translate(688 215)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:1161ms"/></g>
+<g class="p" transform="translate(616 216)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:1132ms"/></g>
+<g class="p" transform="translate(544 217)"><use xlink:href="#c11" y="-11" color="#19602b" style="--lift:8px;--t:1103ms"/></g>
+<g class="p" transform="translate(472 218)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:1074ms"/></g>
+<g class="p" transform="translate(660 218)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1160ms"/></g>
+<g class="p" transform="translate(588 219)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1131ms"/></g>
+<g class="p" transform="translate(516 220)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:1102ms"/></g>
+<g class="p" transform="translate(704 220)"><use xlink:href="#c41" y="-41" color="#449c3f" style="--lift:38px;--t:1188ms"/></g>
+<g class="p" transform="translate(632 221)"><use xlink:href="#c25" y="-25" color="#2d8134" style="--lift:22px;--t:1159ms"/></g>
+<g class="p" transform="translate(560 222)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1130ms"/></g>
+<g class="p" transform="translate(488 223)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1101ms"/></g>
+<g class="p" transform="translate(676 223)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1187ms"/></g>
+<g class="p" transform="translate(604 224)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:1158ms"/></g>
+<g class="p" transform="translate(532 225)"><use xlink:href="#c9" y="-9" color="#165a2a" style="--lift:6px;--t:1129ms"/></g>
+<g class="p" transform="translate(720 225)"><use xlink:href="#c62" y="-62" color="#63ba4c" style="--lift:59px;--t:1215ms"/></g>
+<g class="p" transform="translate(648 226)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1186ms"/></g>
+<g class="p" transform="translate(576 227)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:1157ms"/></g>
+<g class="p" transform="translate(504 228)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:1128ms"/></g>
+<g class="p" transform="translate(692 228)"><use xlink:href="#c59" y="-59" color="#5eb64a" style="--lift:56px;--t:1214ms"/></g>
+<g class="p" transform="translate(620 229)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1185ms"/></g>
+<g class="p" transform="translate(548 230)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1156ms"/></g>
+<g class="p" transform="translate(736 230)"><use xlink:href="#c48" y="-48" color="#4ea743" style="--lift:45px;--t:1242ms"/></g>
+<g class="p" transform="translate(664 231)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1213ms"/></g>
+<g class="p" transform="translate(592 232)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1184ms"/></g>
+<g class="p" transform="translate(520 233)"><use xlink:href="#c15" y="-15" color="#1e6b2e" style="--lift:12px;--t:1155ms"/></g>
+<g class="p" transform="translate(708 233)"><use xlink:href="#c58" y="-58" color="#5db54a" style="--lift:55px;--t:1241ms"/></g>
+<g class="p" transform="translate(636 234)"><use xlink:href="#c18" y="-18" color="#237230" style="--lift:15px;--t:1212ms"/></g>
+<g class="p" transform="translate(564 235)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1183ms"/></g>
+<g class="p" transform="translate(752 235)"><use xlink:href="#c48" y="-48" color="#4ea743" style="--lift:45px;--t:1269ms"/></g>
+<g class="p" transform="translate(680 236)"><use xlink:href="#c60" y="-60" color="#60b74b" style="--lift:57px;--t:1240ms"/></g>
+<g class="p" transform="translate(608 237)"><use xlink:href="#c13" y="-13" color="#1c662d" style="--lift:10px;--t:1211ms"/></g>
+<g class="p" transform="translate(536 238)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1182ms"/></g>
+<g class="p" transform="translate(724 238)"><use xlink:href="#c42" y="-42" color="#459e3f" style="--lift:39px;--t:1268ms"/></g>
+<g class="p" transform="translate(652 239)"><use xlink:href="#c14" y="-14" color="#1d682d" style="--lift:11px;--t:1239ms"/></g>
+<g class="p" transform="translate(580 240)"><use xlink:href="#c21" y="-21" color="#277932" style="--lift:18px;--t:1210ms"/></g>
+<g class="p" transform="translate(768 240)"><use xlink:href="#c44" y="-44" color="#48a141" style="--lift:41px;--t:1296ms"/></g>
+<g class="p" transform="translate(696 241)"><use xlink:href="#c38" y="-38" color="#3f973d" style="--lift:35px;--t:1267ms"/></g>
+<g class="p" transform="translate(624 242)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1238ms"/></g>
+<g class="p" transform="translate(552 243)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1209ms"/></g>
+<g class="p" transform="translate(740 243)"><use xlink:href="#c48" y="-48" color="#4ea743" style="--lift:45px;--t:1295ms"/></g>
+<g class="p" transform="translate(668 244)"><use xlink:href="#c39" y="-39" color="#41993d" style="--lift:36px;--t:1266ms"/></g>
+<g class="p" transform="translate(596 245)"><use xlink:href="#c19" y="-19" color="#247431" style="--lift:16px;--t:1237ms"/></g>
+<g class="p" transform="translate(784 245)"><use xlink:href="#c66" y="-66" color="#69bf4f" style="--lift:63px;--t:1323ms"/></g>
+<g class="p" transform="translate(712 246)"><use xlink:href="#c46" y="-46" color="#4ba442" style="--lift:43px;--t:1294ms"/></g>
+<g class="p" transform="translate(640 247)"><use xlink:href="#c40" y="-40" color="#429b3e" style="--lift:37px;--t:1265ms"/></g>
+<g class="p" transform="translate(568 248)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1236ms"/></g>
+<g class="p" transform="translate(756 248)"><use xlink:href="#c54" y="-54" color="#57af47" style="--lift:51px;--t:1322ms"/></g>
+<g class="p" transform="translate(684 249)"><use xlink:href="#c31" y="-31" color="#358c38" style="--lift:28px;--t:1293ms"/></g>
+<g class="p" transform="translate(612 250)"><use xlink:href="#c24" y="-24" color="#2b7f34" style="--lift:21px;--t:1264ms"/></g>
+<g class="p" transform="translate(800 250)"><use xlink:href="#c55" y="-55" color="#58b148" style="--lift:52px;--t:1350ms"/></g>
+<g class="p" transform="translate(728 251)"><use xlink:href="#c78" y="-78" color="#7bce56" style="--lift:75px;--t:1321ms"/></g>
+<g class="p" transform="translate(656 252)"><use xlink:href="#c47" y="-47" color="#4da543" style="--lift:44px;--t:1292ms"/></g>
+<g class="p" transform="translate(584 253)"><use xlink:href="#c20" y="-20" color="#257631" style="--lift:17px;--t:1263ms"/></g>
+<g class="p" transform="translate(772 253)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1349ms"/></g>
+<g class="p" transform="translate(700 254)"><use xlink:href="#c65" y="-65" color="#67be4e" style="--lift:62px;--t:1320ms"/></g>
+<g class="p" transform="translate(628 255)"><use xlink:href="#c48" y="-48" color="#4ea743" style="--lift:45px;--t:1291ms"/></g>
+<g class="p" transform="translate(816 255)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1377ms"/></g>
+<g class="p" transform="translate(744 256)"><use xlink:href="#c67" y="-67" color="#6ac04f" style="--lift:64px;--t:1348ms"/></g>
+<g class="p" transform="translate(672 257)"><use xlink:href="#c48" y="-48" color="#4ea743" style="--lift:45px;--t:1319ms"/></g>
+<g class="p" transform="translate(600 258)"><use xlink:href="#c22" y="-22" color="#287b33" style="--lift:19px;--t:1290ms"/></g>
+<g class="p" transform="translate(788 258)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1376ms"/></g>
+<g class="p" transform="translate(716 259)"><use xlink:href="#c66" y="-66" color="#69bf4f" style="--lift:63px;--t:1347ms"/></g>
+<g class="p" transform="translate(644 260)"><use xlink:href="#c62" y="-62" color="#63ba4c" style="--lift:59px;--t:1318ms"/></g>
+<g class="p" transform="translate(832 260)"><use xlink:href="#c81" y="-81" color="#80d158" style="--lift:78px;--t:1404ms"/></g>
+<g class="p" transform="translate(760 261)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1375ms"/></g>
+<g class="p" transform="translate(688 262)"><use xlink:href="#c55" y="-55" color="#58b148" style="--lift:52px;--t:1346ms"/></g>
+<g class="p" transform="translate(616 263)"><use xlink:href="#c54" y="-54" color="#57af47" style="--lift:51px;--t:1317ms"/></g>
+<g class="p" transform="translate(804 263)"><use xlink:href="#c110" y="-110" color="#acf16b" style="--lift:107px;--t:1403ms"/></g>
+<g class="p" transform="translate(732 264)"><use xlink:href="#c70" y="-70" color="#6fc451" style="--lift:67px;--t:1374ms"/></g>
+<g class="p" transform="translate(660 265)"><use xlink:href="#c53" y="-53" color="#56ae46" style="--lift:50px;--t:1345ms"/></g>
+<g class="p" transform="translate(776 266)"><use xlink:href="#c82" y="-82" color="#81d259" style="--lift:79px;--t:1402ms"/></g>
+<g class="p" transform="translate(704 267)"><use xlink:href="#c69" y="-69" color="#6ec351" style="--lift:66px;--t:1373ms"/></g>
+<g class="p" transform="translate(632 268)"><use xlink:href="#c66" y="-66" color="#69bf4f" style="--lift:63px;--t:1344ms"/></g>
+<g class="p" transform="translate(820 268)"><use xlink:href="#c110" y="-110" color="#acf16b" style="--lift:107px;--t:1430ms"/></g>
+<g class="p" transform="translate(748 269)"><use xlink:href="#c34" y="-34" color="#3a913a" style="--lift:31px;--t:1401ms"/></g>
+<g class="p" transform="translate(676 270)"><use xlink:href="#c33" y="-33" color="#388f3a" style="--lift:30px;--t:1372ms"/></g>
+<g class="p" transform="translate(792 271)"><use xlink:href="#c78" y="-78" color="#7bce56" style="--lift:75px;--t:1429ms"/></g>
+<g class="p" transform="translate(720 272)"><use xlink:href="#c74" y="-74" color="#75c954" style="--lift:71px;--t:1400ms"/></g>
+<g class="p" transform="translate(648 273)"><use xlink:href="#c75" y="-75" color="#77ca55" style="--lift:72px;--t:1371ms"/></g>
+<g class="p" transform="translate(764 274)"><use xlink:href="#c51" y="-51" color="#53ab45" style="--lift:48px;--t:1428ms"/></g>
+<g class="p" transform="translate(692 275)"><use xlink:href="#c80" y="-80" color="#7ed058" style="--lift:77px;--t:1399ms"/></g>
+<g class="p" transform="translate(808 276)"><use xlink:href="#c124" y="-124" color="#c2ff74" style="--lift:121px;--t:1456ms"/></g>
+<g class="p" transform="translate(736 277)"><use xlink:href="#c50" y="-50" color="#51aa45" style="--lift:47px;--t:1427ms"/></g>
+<g class="p" transform="translate(664 278)"><use xlink:href="#c46" y="-46" color="#4ba442" style="--lift:43px;--t:1398ms"/></g>
+<g class="p" transform="translate(780 279)"><use xlink:href="#c66" y="-66" color="#69bf4f" style="--lift:63px;--t:1455ms"/></g>
+<g class="p" transform="translate(708 280)"><use xlink:href="#c52" y="-52" color="#54ac46" style="--lift:49px;--t:1426ms"/></g>
+<g class="p" transform="translate(752 282)"><use xlink:href="#c73" y="-73" color="#74c853" style="--lift:70px;--t:1454ms"/></g>
+<g class="p" transform="translate(680 283)"><use xlink:href="#c52" y="-52" color="#54ac46" style="--lift:49px;--t:1425ms"/></g>
+<g class="p" transform="translate(796 284)"><use xlink:href="#c77" y="-77" color="#7acd56" style="--lift:74px;--t:1482ms"/></g>
+<g class="p" transform="translate(724 285)"><use xlink:href="#c61" y="-61" color="#61b94c" style="--lift:58px;--t:1453ms"/></g>
+<g class="p" transform="translate(768 287)"><use xlink:href="#c75" y="-75" color="#77ca55" style="--lift:72px;--t:1481ms"/></g>
+<g class="p" transform="translate(696 288)"><use xlink:href="#c59" y="-59" color="#5eb64a" style="--lift:56px;--t:1452ms"/></g>
+<g class="p" transform="translate(740 290)"><use xlink:href="#c57" y="-57" color="#5bb349" style="--lift:54px;--t:1480ms"/></g>
+<g class="p" transform="translate(784 292)"><use xlink:href="#c26" y="-26" color="#2e8335" style="--lift:23px;--t:1508ms"/></g>
+<g class="p" transform="translate(712 293)"><use xlink:href="#c54" y="-54" color="#57af47" style="--lift:51px;--t:1479ms"/></g>
+<g class="p" transform="translate(756 295)"><use xlink:href="#c61" y="-61" color="#61b94c" style="--lift:58px;--t:1507ms"/></g>
+<g class="p" transform="translate(728 298)"><use xlink:href="#c27" y="-27" color="#2f8436" style="--lift:24px;--t:1506ms"/></g>
+<g class="p" transform="translate(744 303)"><use xlink:href="#c66" y="-66" color="#69bf4f" style="--lift:63px;--t:1533ms"/></g>
+</svg>

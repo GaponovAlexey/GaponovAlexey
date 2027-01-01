@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="551" viewBox="0 0 996 551"><title>2027 · Contributions and lines added</title><style>@media (prefers-reduced-motion:no-preference){.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow .65s cubic-bezier(.2,.7,.3,1) backwards}.amount{animation:appear .6s ease-out .37s backwards}@keyframes grow{from{transform:scaleY(.04)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}}}</style><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-83 -98 49 164" width="950" height="397" role="img" data-year="2027" data-commits="0" data-contributions="2" data-pulls="2" x="23" y="0">
+<title>Daily GitHub contributions</title>
+<style>
+.p{clip-path:url(#floor)}
+@media (prefers-reduced-motion:no-preference){
+  .p&gt;use{animation:rise .83s cubic-bezier(.22,.74,.23,1) var(--t) backwards,
+                   flash .56s ease-in-out calc(var(--t) + .47s)}
+  @keyframes rise{from{transform:translateY(var(--lift))}}
+  @keyframes flash{42%{color:#d7ffac}}
+}
+</style>
+<defs>
+<clipPath id="floor">
+  <path d="M-12-150H16V4.8Q16 5.3 13.4 6.5L6 11.5Q4 12.8 1 11.9L-10 8.6Q-12 8-12 7Z" />
+</clipPath>
+<linearGradient id="side">
+  <stop stop-color="#062716" stop-opacity=".65" />
+  <stop offset=".08" stop-color="#052813" stop-opacity=".38" />
+  <stop offset=".47" stop-color="#021d14" stop-opacity=".33" />
+  <stop offset=".56" stop-color="#092510" stop-opacity=".15" />
+  <stop offset=".63" stop-color="#193a11" stop-opacity=".06" />
+  <stop offset=".91" stop-color="#1c4111" stop-opacity=".14" />
+  <stop offset="1" stop-color="#032915" stop-opacity=".36" />
+</linearGradient>
+<linearGradient id="shade" x2="0" y2="1">
+  <stop stop-color="#012719" stop-opacity="0" />
+  <stop offset=".6" stop-color="#06291b" stop-opacity=".27" />
+  <stop offset="1" stop-color="#00150f" stop-opacity=".69" />
+</linearGradient>
+<linearGradient id="shine" x2=".3" y2="1">
+  <stop stop-color="#fff" stop-opacity=".23" />
+  <stop offset=".55" stop-color="#efffd9" stop-opacity=".035" />
+  <stop offset="1" stop-color="#efffd9" stop-opacity=".14" />
+</linearGradient>
+<path id="top" d="M-10.3 6L-2 1Q-.3 0 2.2.7L13.5 4.1Q16.2 5 13.6 6.5L5.9 11.2Q4.1 12.4 1.5 11.6L-10 8.1Q-12.8 7.3-10.3 6Z" />
+<g id="cap">
+  <use xlink:href="#top" fill="currentColor" />
+  <use xlink:href="#top" fill="url(#shine)" stroke="#eaffd6" stroke-opacity=".34" stroke-width=".55" />
+</g>
+<path id="b124" d="M-11.4 7L0 2 14.9 5.2V129.2Q14.9 129.8 13.6 130.5L5.9 135.2q-1.8 1.2-4.4.4L-10 132.1q-1.4-.4-1.4-1Z" /><g id="c124"><use xlink:href="#b124" fill="currentColor" /><use xlink:href="#b124" fill="url(#side)" /><use xlink:href="#b124" fill="url(#shade)" /><use xlink:href="#cap" /></g>
+</defs>
+<defs><linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-6" y2="54"><stop stop-color="#d3ffaf" /><stop offset=".5" stop-color="#94e575" /><stop offset="1" stop-color="#63bf55" /></linearGradient><g id="date" fill="none" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path transform="translate(0 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32" /><path transform="translate(48 0)" d="M17 0Q32 0 32 17V31Q32 48 17 48Q2 48 2 31V17Q2 0 17 0Z" /><path transform="translate(96 0)" d="M2 12C4-5 33-4 32 12C32 23 15 28 6 38Q1 43 2 48H32" /><path transform="translate(144 0)" d="M2 1H29Q35 1 31 8L10 48" /></g></defs><g transform="translate(-229 -64) scale(.83)"><use xlink:href="#date" x="-3.30" y="6" stroke="#15422b" /><use xlink:href="#date" x="-2.75" y="5" stroke="#1b552f" /><use xlink:href="#date" x="-2.20" y="4" stroke="#276334" /><use xlink:href="#date" x="-1.65" y="3" stroke="#327337" /><use xlink:href="#date" x="-1.10" y="2" stroke="#468c45" /><use xlink:href="#date" x="-0.55" y="1" stroke="#569f4c" /><use xlink:href="#date" stroke="url(#mint)" /></g>
+<g class="p" transform="translate(-60 40)"><use xlink:href="#c124" y="-124" color="#c2ff74" style="--lift:121px;--t:130ms" /></g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" width="950" viewBox="0 0 680 114" x="23" y="399" height="159">
+<rect x="32" y="16" width="47" height="70" rx="2" fill="#3fb950" opacity="1" class="bar" style="animation-delay:70ms" />
+<text x="55" y="13" font-family="monospace" font-size="8" fill="#3fb950" text-anchor="middle" class="amount">18</text>
+<text x="55" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Jan</text>
+<rect x="85" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:106ms" />
+<text x="108" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Feb</text>
+<rect x="138" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:142ms" />
+<text x="161" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Mar</text>
+<rect x="191" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:178ms" />
+<text x="214" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Apr</text>
+<rect x="244" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:214ms" />
+<text x="267" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">May</text>
+<rect x="297" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:250ms" />
+<text x="320" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Jun</text>
+<rect x="350" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:286ms" />
+<text x="373" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Jul</text>
+<rect x="403" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:322ms" />
+<text x="426" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Aug</text>
+<rect x="456" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:358ms" />
+<text x="479" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Sep</text>
+<rect x="509" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:394ms" />
+<text x="532" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Oct</text>
+<rect x="562" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:430ms" />
+<text x="585" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Nov</text>
+<rect x="615" y="84" width="47" height="2" rx="2" fill="#1c2128" opacity="0.2" class="bar" style="animation-delay:466ms" />
+<text x="638" y="100" font-family="monospace" font-size="9" fill="#6e7681" text-anchor="middle">Dec</text>
+</svg></svg>
